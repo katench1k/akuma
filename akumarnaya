@@ -1,0 +1,1777 @@
+-- =====================================================================
+-- KATENARCHANGEL MENU | VERSION: 1.0 BETA | PANDEMIA
+-- =====================================================================
+
+-- [БЛОК 1] Инициализация сервисов
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local VirtualInputManager = game:GetService("VirtualInputManager")
+local VirtualUser = game:GetService("VirtualUser")
+
+local LocalPlayer = Players.LocalPlayer
+
+-- [БЛОК 2] Таблица FastFlags (основная)
+_G.KatenFlags = {
+    TextureCompositorActiveJobs = "0", RenderShadowmapBias = "0", CSGLevelOfDetailSwitchingDistanceL34 = "0",
+    CSGLevelOfDetailSwitchingDistanceL23 = "0", CSGLevelOfDetailSwitchingDistanceL12 = "0", CSGLevelOfDetailSwitchingDistance = "0",
+    TerrainArraySliceSize = "0", PerformanceControlTextureQualityBestUtility = "-1", RenderUseTextureManager224 = "False",
+    IncludePowerSaverMode = "True", EnablePowerTraceModule = "True", DebugForceFSMCPULightCulling = "True",
+    DoNotSkipMipsBasedOnSystemMemoryPS = "True", DebugLimitMinTextureResolutionWhenSkipMips = "9999999", TM2SkipMipsForUnstreamable2 = "True",
+    DebugTextureManagerSkipMips = "8", TextureQualityOverride = "0", TextureQualityOverrideEnabled = "True",
+    DebugSkyGray = "True", FRMMinGrassDistance = "0", GraphicsEnableD3D10Compute = "True",
+    ReportRecordingDeviceInfoRateHundredthsPercentage = "0", ActivatedCountTimerMSMouse = "0", GameBasicSettingsFramerateCap5 = "True",
+    DebugRenderingSetDeterministic = "True", DebugPauseVoxelizer = "True", MaximumFreefallMoveTimeInTenths = "1000",
+    RakNetDatagramMessageIdArrayLength = "1024", TimestepArbiterThresholdCFLThou = "300", RakNetNakResendDelayMsMax = "100",
+    LargePacketQueueSizeCutoffMB = "1000", MeshContentProviderForceCacheSize = "268435456", EmotesAnimationsPerPlayerCacheSize = "16777216",
+    RaknetBandwidthPingSendEveryXSeconds = "1", DebugCheckRenderThreading = "True", RaknetBandwidthInfluxHundredthsPercentageV2 = "10000",
+    DebugPerfMode = "False", MaxProcessPacketsStepsAccumulated = "0", RakNetMtuValue2InBytes = "1240",
+    LmsClientRollout2 = "0", DebugGraphicsPreferD3D11 = "True", WaitOnRecvFromLoopEndedMS = "100",
+    AnimationLodFacsVisibilityDenominator = "0", CodecMaxOutgoingFrames = "10000", ReportOutputDeviceInfoRateHundredthsPercentage = "0",
+    UserIdPlayerNameCacheSize = "33554432", RenderLocalLightUpdatesMin = "1", CodecMaxIncomingPackets = "100",
+    RakNetLoopMs = "1", ActivatedCountTimerMSKeyboard = "0", PhysicsAnalyticsHighFrequencyIntervalSec = "20",
+    DebugGraphicsPreferVulkan = "True", MegaReplicatorNetworkQualityProcessorUnit = "10", AnimationLodFacsDistanceMin = "0",
+    AnimationLodFacsDistanceMax = "0", InterpolationAwareTargetTimeLerpHundredth = "110", TerrainOTAMaxTextureSize = "1024",
+    MaxMissedWorldStepsRemembered = "1000", DebugOverrideDPIScale = "True", MaxFrameBufferSize = "4",
+    DebugForceMSAASamples = "1", ReconnectDisabled = "True", MaxProcessPacketsJobScaling = "10000",
+    RakNetResendRttMultiple = "1", UITextureMaxRenderTextureSize = "1024", TaskSchedulerThreadMin = "3",
+    GraphicsFixMsaaInGuiScene = "True", DebugGraphicsPreferD3D11FL10 = "True", CSGVoxelizerFadeRadius = "0",
+    HttpCurlConnectionCacheSize = "134217728", RakNetMtuValue1InBytes = "1280", RakNetUseSlidingWindow4 = "True",
+    DebugGraphicsPreferOpenGL = "True", RakNetNakResendDelayRttPercent = "50", DefaultMeshCacheSizeMB = "256"
+}
+-- [БЛОК 3] Дополнительные FastFlags и телеметрия
+local moreFlags = {
+    ConnectionMTUSize = "900", RakNetMtuValue3InBytes = "1200", MaxProcessPacketsStepsPerCyclic = "5000",
+    WaitOnUpdateNetworkLoopEndedMS = "100", Network = "7", DisableDPIScale = "True",
+    RenderLocalLightUpdatesMax = "1", DebugLightGridShowChunks = "False", HandleAltEnterFullscreenManually = "False",
+    RakNetResendBufferArrayLength = "128", DebugFRMQualityLevelOverride = "1", FRMMaxGrassDistance = "0",
+    RenderGpuTextureCompressor = "True", FastGPULightCulling3 = "True", S2PhysicsSenderRate = "3000",
+    EnableQuickGameLaunch = "False", DebugSimPrimalStiffness = "0", RakNetNakResendDelayMs = "10",
+    CanHideGuiGroupId = "32380007", PreloadTextureItemsOption4 = "True", AnimationClipMemCacheEnabled = "True",
+    RakNetClockDriftAdjustmentPerPingMillisecond = "100", GraphicsOptimizationModeMaxFrameTimeTargetMs = "20", BrowserTrackerIdTelemetryEnabled = "False",
+    FontSizePadding = "2", ClientLightingTechnologyChangedTelemetryHundredthsPercent = "0", KeyRingUsingDynamicConfigTelemetry = "False",
+    AvatarFacechatPipelinePerformanceTelemetryThrottleHundrethsPercent = "0", DisableFastLogTelemetry = "True", DebugEnableRomarkMicroprofilerTelemetry = "False",
+    CLI46794SendToTelemetry = "False", AvatarFacechatLODCameraDisableTelemetryThrottleHundrethsPercent = "10000", RenderingThrottleDelayInMS = "1",
+    AvatarFacechatReplicationOverRCCTelemetryThrottleHundrethsPercent = "0", EnablePerfDataGatherTelemetry2 = "False", AvatarFacechatPipelineLodTelemetryThrottleHundrethsPercent = "0",
+    DebugAssertTelemetry = "False", FaceAnimatorServiceTelemetryIncludeTrackerMode = "False", ClientLightingTechnologyChangedTelemetryTrackTimeSpent = "False",
+    AvatarFacechatReplOverRCCTelemetryEventRateSec = "0", EnablePercentileTelemetry = "False", AppConfigurationTelemetryThrottleHundredthsPercent = "0",
+    IkControlTelemetryEventsThrottleHundrethsPercent = "0", LoadStreamAnimationFailureTelemetryHundredthsPercentage = "0", LuauRefinementTelemetryInfluxPriorityHundredthsPercentage = "0",
+    PercentileTelemetryHundredPercent = "0", PerformanceControlMemoryCategoriesTelemetryEnabledHundrethPercentage = "0", PhysicsMemoryTelemetryHundredthsPercentage = "0",
+    ReportOutputDeviceWithRobloxTelemetry = "False", AMPVerifiedTelemetryHundredthsPercentage = "0", AMPVerifiedTelemetryPointsHundredthsPercentage = "0",
+    AnimatorTelemetryCollectionRate = "0", BrowserTrackerIdTelemetryThrottleHundredthsPercent = "0", CLI46794SendInputTelemetryHundredthsPercentage = "0",
+    CurveMarkerCheckerTelemetryEventsThrottleHundrethsPercent = "0", KeyRingUsingDynamicConfigTelemetryInfluxHundredths = "0", LongAvatarAssetTelemetryThrottleHundredthsPercent = "0",
+    LuauHeapProfilerTelemetryHundredthsPercentage = "0", LuauRefinementTelemetryInfluxHundredthsPercentage = "0", PercentApiRequestsRecordGoogleAnalytics = "0",
+    DebugDisableTelemetryAfterTest = "True", AvatarChatServiceTelemetryIncludeServerFeatures = "False", TrackerPerfTelemetryIncludePerfData = "False",
+    DualWriteRakNetBandwidthParquetPoint = "True", PerformanceControlEventBasedTelemetryRateLimiterDefaultRegen = "0", PerformanceControlEventBasedTelemetryTunableChangeEventRateEventIngest = "0",
+    PerformanceControlEventBasedTelemetryTunableChangeEventNumReportsPerSecond = "0", PerformanceControlEventBasedTelemetryDefaultSamplingRatePoints = "0", PerformanceControlEventBasedTelemetryEffectPredictionEventNumReportsPerSecond = "0",
+    PerformanceControlEventBasedTelemetryEffectPredictionEventRateEventIngest = "0", PerformanceControlEventBasedTelemetryTunableChangeEventRatePoints = "0", PerformanceControlEventBasedTelemetryEffectPredictionEventRatePoints = "0",
+    HighlightOutlinesOnMobile = "True", DebugDynamicRenderKiloPixels = "950", DataSenderRate = "3000"
+}
+for k, v in pairs(moreFlags) do _G.KatenFlags[k] = v end
+
+-- [БЛОК 4] Создание главного окна GUI (KatenArchangelMenu)
+local parentGui = pcall(function() return CoreGui.Name end) and CoreGui or LocalPlayer:WaitForChild("PlayerGui")
+if parentGui:FindFirstChild("KatenArchangelMenu") then parentGui.KatenArchangelMenu:Destroy() end
+
+_G.KatenUI = {Pages = {}}
+local ScreenGui = Instance.new("ScreenGui", parentGui)
+ScreenGui.Name = "KatenArchangelMenu"
+ScreenGui.ResetOnSpawn = false
+
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Size = UDim2.new(0, 520, 0, 320)
+MainFrame.Position = UDim2.new(0.5, -260, 0.5, -160)
+MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 8)
+Instance.new("UIStroke", MainFrame).Color = Color3.fromRGB(45, 45, 55)
+_G.KatenUI.Main = MainFrame
+
+local TopBar = Instance.new("Frame", MainFrame)
+TopBar.Size = UDim2.new(1, 0, 0, 38)
+TopBar.BackgroundColor3 = Color3.fromRGB(14, 14, 17)
+TopBar.BorderSizePixel = 0
+Instance.new("UICorner", TopBar).CornerRadius = UDim.new(0, 8)
+
+local Title = Instance.new("TextLabel", TopBar)
+Title.Size = UDim2.new(1, -85, 1, 0)
+Title.Position = UDim2.new(0, 14, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "KatenArchangel | Version: 1.0 Beta | PANDEMIA"
+Title.TextColor3 = Color3.fromRGB(240, 240, 240)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 13
+Title.TextXAlignment = Enum.TextXAlignment.Left
+
+local MinBtn = Instance.new("TextButton", TopBar)
+MinBtn.Size = UDim2.new(0, 38, 0, 38)
+MinBtn.Position = UDim2.new(1, -76, 0, 0)
+MinBtn.BackgroundTransparency = 1
+MinBtn.Text = "-"
+MinBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.TextSize = 18
+MinBtn.MouseButton1Click:Connect(function() MainFrame.Visible = false end)
+
+local CloseBtn = Instance.new("TextButton", TopBar)
+CloseBtn.Size = UDim2.new(0, 38, 0, 38)
+CloseBtn.Position = UDim2.new(1, -38, 0, 0)
+CloseBtn.BackgroundTransparency = 1
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(220, 60, 60)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 14
+
+local toggleMenuConn = UserInputService.InputBegan:Connect(function(inp, gp)
+    if not gp and inp.KeyCode == Enum.KeyCode.RightAlt then
+        MainFrame.Visible = not MainFrame.Visible
+    end
+end)
+
+CloseBtn.MouseButton1Click:Connect(function()
+    toggleMenuConn:Disconnect()
+    ScreenGui:Destroy()
+end)
+-- [БЛОК 5] Боковая панель и система вкладок
+local Sidebar = Instance.new("Frame", MainFrame)
+Sidebar.Name = "Sidebar"
+Sidebar.Size = UDim2.new(0, 145, 1, -38)
+Sidebar.Position = UDim2.new(0, 0, 0, 38)
+Sidebar.BackgroundColor3 = Color3.fromRGB(15, 15, 18)
+Sidebar.BorderSizePixel = 0
+Instance.new("UIListLayout", Sidebar).Padding = UDim.new(0, 5)
+local pad = Instance.new("UIPadding", Sidebar)
+pad.PaddingTop, pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 10), UDim.new(0, 8), UDim.new(0, 8)
+
+local Content = Instance.new("Frame", MainFrame)
+Content.Name = "ContentArea"
+Content.Size = UDim2.new(1, -155, 1, -48)
+Content.Position = UDim2.new(0, 150, 0, 43)
+Content.BackgroundTransparency = 1
+
+local PageTitle = Instance.new("TextLabel", Content)
+PageTitle.Size = UDim2.new(1, 0, 0, 28)
+PageTitle.BackgroundTransparency = 1
+PageTitle.Text = "| Home"
+PageTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+PageTitle.Font = Enum.Font.GothamBold
+PageTitle.TextSize = 17
+PageTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local tabs = {}
+local function AddTab(name, active)
+    local Btn = Instance.new("TextButton", Sidebar)
+    Btn.Size = UDim2.new(1, 0, 0, 32)
+    Btn.BackgroundColor3 = Color3.fromRGB(32, 32, 38)
+    Btn.BackgroundTransparency = active and 0 or 1
+    Btn.Text = "  | " .. name
+    Btn.TextColor3 = active and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(160, 160, 170)
+    Btn.Font = Enum.Font.GothamSemibold
+    Btn.TextSize = 13
+    Btn.TextXAlignment = Enum.TextXAlignment.Left
+    Instance.new("UICorner", Btn).CornerRadius = UDim.new(0, 6)
+
+    local RedLine = Instance.new("Frame", Btn)
+    RedLine.Size = UDim2.new(0, 3, 0, 18)
+    RedLine.Position = UDim2.new(0, 0, 0.5, -9)
+    RedLine.BackgroundColor3 = Color3.fromRGB(235, 40, 40)
+    RedLine.BorderSizePixel = 0
+    RedLine.Visible = active
+
+    local Page = Instance.new("ScrollingFrame", Content)
+    Page.Size = UDim2.new(1, -6, 1, -34)
+    Page.Position = UDim2.new(0, 0, 0, 34)
+    Page.BackgroundTransparency = 1
+    Page.BorderSizePixel = 0
+    Page.ScrollBarThickness = 2
+    Page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    Page.Visible = active
+    Instance.new("UIListLayout", Page).Padding = UDim.new(0, 8)
+
+    _G.KatenUI.Pages[name] = Page
+    table.insert(tabs, {Button = Btn, Line = RedLine, Page = Page})
+    Btn.MouseButton1Click:Connect(function()
+        for _, t in ipairs(tabs) do
+            t.Button.BackgroundTransparency, t.Button.TextColor3 = 1, Color3.fromRGB(160, 160, 170)
+            t.Line.Visible, t.Page.Visible = false, false
+        end
+        Btn.BackgroundTransparency, Btn.TextColor3 = 0, Color3.fromRGB(255, 255, 255)
+        RedLine.Visible, Page.Visible, PageTitle.Text = true, true, "| " .. name
+    end)
+end
+
+AddTab("Home", true)
+AddTab("Main", false)
+AddTab("Game", false)
+AddTab("FastFlag", false)
+AddTab("Input", false)
+AddTab("Player", false)
+AddTab("Farm", false)
+AddTab("Settings", false)
+
+local pages = _G.KatenUI.Pages
+-- [БЛОК 6] Вкладка Home и вкладка FastFlag
+local InfoCard = Instance.new("Frame", pages["Home"])
+InfoCard.Size = UDim2.new(1, -4, 0, 130)
+InfoCard.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+Instance.new("UICorner", InfoCard).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", InfoCard).Color = Color3.fromRGB(45, 45, 55)
+
+local SubHeader = Instance.new("TextLabel", InfoCard)
+SubHeader.Size = UDim2.new(1, -24, 0, 26)
+SubHeader.Position = UDim2.new(0, 12, 0, 8)
+SubHeader.BackgroundTransparency = 1
+SubHeader.Text = "Developed By: KatenArchangel"
+SubHeader.TextColor3 = Color3.fromRGB(235, 55, 55)
+SubHeader.Font = Enum.Font.GothamBold
+SubHeader.TextSize = 14
+SubHeader.TextXAlignment = Enum.TextXAlignment.Left
+
+local BodyText = Instance.new("TextLabel", InfoCard)
+BodyText.Size = UDim2.new(1, -24, 0, 82)
+BodyText.Position = UDim2.new(0, 12, 0, 40)
+BodyText.BackgroundTransparency = 1
+BodyText.Text = "Скрипт был разработан за очень короткое время, поэтому возможны ошибки. Спасибо что пользуетесь моим скриптом.\n\nContact with me DS - katenarchangel  TG - psychomoralny"
+BodyText.TextColor3 = Color3.fromRGB(210, 210, 215)
+BodyText.Font = Enum.Font.Gotham
+BodyText.TextSize = 12
+BodyText.TextWrapped = true
+BodyText.TextXAlignment = Enum.TextXAlignment.Left
+BodyText.TextYAlignment = Enum.TextYAlignment.Top
+
+local FFlagCard = Instance.new("Frame", pages["FastFlag"])
+FFlagCard.Size = UDim2.new(1, -4, 0, 48)
+FFlagCard.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+Instance.new("UICorner", FFlagCard).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", FFlagCard).Color = Color3.fromRGB(45, 45, 55)
+
+local NamelessTitle = Instance.new("TextLabel", FFlagCard)
+NamelessTitle.Size = UDim2.new(1, -130, 1, 0)
+NamelessTitle.Position = UDim2.new(0, 14, 0, 0)
+NamelessTitle.BackgroundTransparency = 1
+NamelessTitle.Text = "Nameless"
+NamelessTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+NamelessTitle.Font = Enum.Font.GothamBold
+NamelessTitle.TextSize = 14
+NamelessTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local ActivateBtn = Instance.new("TextButton", FFlagCard)
+ActivateBtn.Size = UDim2.new(0, 105, 0, 30)
+ActivateBtn.Position = UDim2.new(1, -117, 0.5, -15)
+ActivateBtn.BackgroundColor3 = Color3.fromRGB(220, 40, 40)
+ActivateBtn.Text = "Включить"
+ActivateBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ActivateBtn.Font = Enum.Font.GothamBold
+ActivateBtn.TextSize = 12
+Instance.new("UICorner", ActivateBtn).CornerRadius = UDim.new(0, 6)
+
+local isApplied = false
+ActivateBtn.MouseButton1Click:Connect(function()
+    if isApplied then return end
+    isApplied = true
+
+    local applyFlag = setfflag or (syn and syn.setfflag)
+    if applyFlag and _G.KatenFlags then
+        for flag, value in pairs(_G.KatenFlags) do
+            pcall(function() applyFlag(flag, tostring(value)) end)
+        end
+    end
+
+    pcall(function()
+        if setfpscap then setfpscap(999) end
+        Lighting.GlobalShadows, Lighting.FogEnd = false, 9e9
+        settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+        for _, obj in ipairs(Workspace:GetDescendants()) do
+            if obj:IsA("BasePart") then
+                obj.Material, obj.Reflectance = Enum.Material.Plastic, 0
+            elseif obj:IsA("Decal") or obj:IsA("Texture") then
+                obj.Transparency = 1
+            elseif obj:IsA("ParticleEmitter") or obj:IsA("Trail") then
+                obj.Enabled = false
+            end
+        end
+    end)
+
+    ActivateBtn.Text = "Активировано"
+    NamelessTitle.TextColor3 = Color3.fromRGB(235, 55, 55)
+    TweenService:Create(ActivateBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+end)
+-- [БЛОК 7] Вкладка Main — FastHits
+local HitsCard = Instance.new("Frame", pages["Main"])
+HitsCard.Size = UDim2.new(1, -4, 0, 86)
+HitsCard.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+Instance.new("UICorner", HitsCard).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", HitsCard).Color = Color3.fromRGB(45, 45, 55)
+
+local HitsTitle = Instance.new("TextLabel", HitsCard)
+HitsTitle.Size = UDim2.new(1, -130, 0, 42)
+HitsTitle.Position = UDim2.new(0, 14, 0, 0)
+HitsTitle.BackgroundTransparency = 1
+HitsTitle.Text = "FastHits"
+HitsTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+HitsTitle.Font = Enum.Font.GothamBold
+HitsTitle.TextSize = 14
+HitsTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local HitsToggle = Instance.new("TextButton", HitsCard)
+HitsToggle.Size = UDim2.new(0, 105, 0, 28)
+HitsToggle.Position = UDim2.new(1, -117, 0, 7)
+HitsToggle.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
+HitsToggle.Text = "Выкл"
+HitsToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+HitsToggle.Font = Enum.Font.GothamBold
+HitsToggle.TextSize = 12
+Instance.new("UICorner", HitsToggle).CornerRadius = UDim.new(0, 6)
+
+local SpeedLabel = Instance.new("TextLabel", HitsCard)
+SpeedLabel.Size = UDim2.new(1, -130, 0, 38)
+SpeedLabel.Position = UDim2.new(0, 14, 0, 44)
+SpeedLabel.BackgroundTransparency = 1
+SpeedLabel.Text = "Скорость ударов (M1):"
+SpeedLabel.TextColor3 = Color3.fromRGB(180, 180, 190)
+SpeedLabel.Font = Enum.Font.Gotham
+SpeedLabel.TextSize = 12
+SpeedLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local SpeedBox = Instance.new("TextBox", HitsCard)
+SpeedBox.Size = UDim2.new(0, 105, 0, 26)
+SpeedBox.Position = UDim2.new(1, -117, 0, 50)
+SpeedBox.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
+SpeedBox.Text = "1"
+SpeedBox.PlaceholderText = "1"
+SpeedBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+SpeedBox.Font = Enum.Font.GothamBold
+SpeedBox.TextSize = 12
+Instance.new("UICorner", SpeedBox).CornerRadius = UDim.new(0, 5)
+Instance.new("UIStroke", SpeedBox).Color = Color3.fromRGB(60, 60, 70)
+
+local fastHitsEnabled, VISUAL_M1_SPEED, isHoldingM1, currentM1Track = false, 1, false, nil
+local RED_COLOR, WHITE_COLOR = Color3.fromRGB(255, 35, 35), Color3.fromRGB(255, 255, 255)
+local VERTEX_RED, VERTEX_WHITE = Vector3.new(2.2, 0.25, 0.25), Vector3.new(1.6, 1.6, 1.6)
+local CLEAN_SLASH_TEXTURE = "rbxassetid://6060542021"
+local SKILL_KEYS = {
+    [Enum.KeyCode.One]=true, [Enum.KeyCode.Two]=true, [Enum.KeyCode.Three]=true,
+    [Enum.KeyCode.Four]=true, [Enum.KeyCode.Five]=true, [Enum.KeyCode.Z]=true,
+    [Enum.KeyCode.X]=true, [Enum.KeyCode.C]=true, [Enum.KeyCode.V]=true,
+    [Enum.KeyCode.R]=true, [Enum.KeyCode.F]=true, [Enum.KeyCode.G]=true,
+    [Enum.KeyCode.Q]=true, [Enum.KeyCode.E]=true
+}
+
+SpeedBox.FocusLost:Connect(function()
+    local val = tonumber((SpeedBox.Text:gsub(",", ".")))
+    if val and val > 0 then
+        VISUAL_M1_SPEED = val
+        SpeedBox.Text = tostring(val)
+    else
+        SpeedBox.Text = tostring(VISUAL_M1_SPEED)
+    end
+end)
+
+local function stopFastHits()
+    if _G.CleanM1VFX then _G.CleanM1VFX:Disconnect() end
+    if _G.CleanM1Char then _G.CleanM1Char:Disconnect() end
+    if _G.CleanM1Down then _G.CleanM1Down:Disconnect() end
+    if _G.CleanM1Up then _G.CleanM1Up:Disconnect() end
+    if _G.CleanM1Anim then _G.CleanM1Anim:Disconnect() end
+    if currentM1Track and currentM1Track.IsPlaying then currentM1Track:AdjustSpeed(1.0) end
+    isHoldingM1, currentM1Track = false, nil
+end
+
+local function startFastHits()
+    stopFastHits()
+    _G.CleanM1Down = UserInputService.InputBegan:Connect(function(inp)
+        if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+            isHoldingM1 = true
+        elseif SKILL_KEYS[inp.KeyCode] then
+            isHoldingM1 = false
+            if currentM1Track and currentM1Track.IsPlaying then
+                currentM1Track:AdjustSpeed(1.0)
+                currentM1Track = nil
+            end
+        end
+    end)
+    _G.CleanM1Up = UserInputService.InputEnded:Connect(function(inp)
+        if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+            isHoldingM1 = false
+        end
+    end)
+    local vfx = Workspace:FindFirstChild("VFX")
+    if vfx then
+        _G.CleanM1VFX = vfx.ChildAdded:Connect(function(m)
+            if not m.Name:lower():find("slash") then return end
+            task.wait()
+            local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            if not m or not m.Parent or not root then return end
+            local parts, near = {}, false
+            for _, c in ipairs(m:GetChildren()) do
+                if c:IsA("BasePart") and c.Name ~= "Piosition" then
+                    table.insert(parts, c)
+                    if (c.Position - root.Position).Magnitude < 45 then near = true end
+                end
+            end
+            if not near then return end
+            for i, p in ipairs(parts) do
+                local w = (i == 2)
+                p.Color = w and WHITE_COLOR or RED_COLOR
+                for _, it in ipairs(p:GetChildren()) do
+                    if it:IsA("SpecialMesh") then
+                        it.TextureId, it.VertexColor = CLEAN_SLASH_TEXTURE, w and VERTEX_WHITE or VERTEX_RED
+                    elseif it:IsA("ParticleEmitter") or it:IsA("Trail") or it:IsA("Beam") then
+                        it.Color = ColorSequence.new(WHITE_COLOR, RED_COLOR)
+                    elseif it:IsA("PointLight") or it:IsA("SpotLight") then
+                        it.Color = RED_COLOR
+                    end
+                end
+            end
+        end)
+    end
+    local function setupChar(c)
+        if _G.CleanM1Anim then _G.CleanM1Anim:Disconnect() end
+        _G.CleanM1Anim = c:WaitForChild("Humanoid"):WaitForChild("Animator").AnimationPlayed:Connect(function(tr)
+            if isHoldingM1 and (tr.Priority == Enum.AnimationPriority.Action or tr.Priority == Enum.AnimationPriority.Action2 or tr.Priority == Enum.AnimationPriority.Action3 or tr.Priority == Enum.AnimationPriority.Action4) then
+                currentM1Track = tr
+                task.wait()
+                if tr.IsPlaying and isHoldingM1 then tr:AdjustSpeed(VISUAL_M1_SPEED) end
+            end
+        end)
+    end
+    if LocalPlayer.Character then setupChar(LocalPlayer.Character) end
+    _G.CleanM1Char = LocalPlayer.CharacterAdded:Connect(setupChar)
+end
+
+HitsToggle.MouseButton1Click:Connect(function()
+    fastHitsEnabled = not fastHitsEnabled
+    if fastHitsEnabled then
+        startFastHits()
+        HitsToggle.Text = "Вкл"
+        HitsTitle.TextColor3 = Color3.fromRGB(235, 55, 55)
+        TweenService:Create(HitsToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+    else
+        stopFastHits()
+        HitsToggle.Text = "Выкл"
+        HitsTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+        TweenService:Create(HitsToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play()
+    end
+end)
+-- [БЛОК 8] Вкладка Main — LowMs
+local PingCard = Instance.new("Frame", pages["Main"])
+PingCard.Size = UDim2.new(1, -4, 0, 86)
+PingCard.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+Instance.new("UICorner", PingCard).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", PingCard).Color = Color3.fromRGB(45, 45, 55)
+
+local PingTitle = Instance.new("TextLabel", PingCard)
+PingTitle.Size = UDim2.new(1, -130, 0, 42)
+PingTitle.Position = UDim2.new(0, 14, 0, 0)
+PingTitle.BackgroundTransparency = 1
+PingTitle.Text = "LowMs"
+PingTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+PingTitle.Font = Enum.Font.GothamBold
+PingTitle.TextSize = 14
+PingTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local PingToggle = Instance.new("TextButton", PingCard)
+PingToggle.Size = UDim2.new(0, 105, 0, 28)
+PingToggle.Position = UDim2.new(1, -117, 0, 7)
+PingToggle.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
+PingToggle.Text = "Выкл"
+PingToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+PingToggle.Font = Enum.Font.GothamBold
+PingToggle.TextSize = 12
+Instance.new("UICorner", PingToggle).CornerRadius = UDim.new(0, 6)
+
+local PingLabel = Instance.new("TextLabel", PingCard)
+PingLabel.Size = UDim2.new(1, -130, 0, 38)
+PingLabel.Position = UDim2.new(0, 14, 0, 44)
+PingLabel.BackgroundTransparency = 1
+PingLabel.Text = "Желаемый пинг (ms):"
+PingLabel.TextColor3 = Color3.fromRGB(180, 180, 190)
+PingLabel.Font = Enum.Font.Gotham
+PingLabel.TextSize = 12
+PingLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local PingBox = Instance.new("TextBox", PingCard)
+PingBox.Size = UDim2.new(0, 105, 0, 26)
+PingBox.Position = UDim2.new(1, -117, 0, 50)
+PingBox.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
+PingBox.Text = ""
+PingBox.PlaceholderText = "ms"
+PingBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+PingBox.Font = Enum.Font.GothamBold
+PingBox.TextSize = 12
+Instance.new("UICorner", PingBox).CornerRadius = UDim.new(0, 5)
+Instance.new("UIStroke", PingBox).Color = Color3.fromRGB(60, 60, 70)
+
+local GREEN_HEX = "#55FF55"
+local GREEN_COLOR, PING_WHITE_COLOR = Color3.fromHex(GREEN_HEX), Color3.fromHex("#FFFFFF")
+local playerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+local lowMsEnabled = false
+local targetPing = 50
+local trackedLabels, trackedBars, pingConns = {}, {}, {}
+local cachedStatsGui, pingThread = nil, nil
+
+PingBox.FocusLost:Connect(function()
+    local val = tonumber(PingBox.Text)
+    if val and val >= 0 then
+        targetPing = math.floor(val)
+        PingBox.Text = tostring(targetPing)
+    else
+        PingBox.Text = ""
+    end
+end)
+
+local function getPerformanceStats()
+    if cachedStatsGui and cachedStatsGui.Parent then return cachedStatsGui end
+    local roots = { CoreGui }
+    if typeof(gethui) == "function" then
+        local ok, hui = pcall(gethui)
+        if ok and hui then table.insert(roots, 1, hui) end
+    end
+    for _, root in ipairs(roots) do
+        local ok, found = pcall(function() return root:FindFirstChild("PerformanceStats", true) end)
+        if ok and found then
+            cachedStatsGui = found
+            return cachedStatsGui
+        end
+    end
+    return nil
+end
+
+local function isGraphOrBar(obj)
+    if not (obj:IsA("Frame") or obj:IsA("ImageLabel")) then return false end
+    local name = string.lower(obj.Name)
+    if string.find(name, "bar") or string.find(name, "graph") or string.find(name, "line") or string.find(name, "indicator") then return true end
+    local c = obj:IsA("Frame") and obj.BackgroundColor3 or obj.ImageColor3
+    local tr = obj:IsA("Frame") and obj.BackgroundTransparency or obj.ImageTransparency
+    if tr >= 0.95 then return false end
+    return (math.max(c.R, c.G, c.B) - math.min(c.R, c.G, c.B)) > 0.15
+end
+
+local function updateLabel(lbl, data)
+    if not lowMsEnabled or not lbl or not lbl.Parent then return end
+    local netCur = math.max(1, targetPing - 30)
+    data.lock = true
+    if data.role == "server" then
+        local txt = string.format('%s<font color="%s">%d%s</font>', data.prefix, GREEN_HEX, targetPing, data.suffix)
+        if lbl.Text ~= txt then lbl.Text = txt end
+    else
+        local v = (data.role == "target" and 50) or (data.role == "average" and (netCur + 5)) or netCur
+        local txt = data.prefix .. tostring(v) .. data.suffix
+        if lbl.Text ~= txt then lbl.Text = txt end
+        if lbl.TextColor3 ~= PING_WHITE_COLOR then lbl.TextColor3 = PING_WHITE_COLOR end
+    end
+    data.lock = false
+end
+
+local function regLabel(obj)
+    if not lowMsEnabled or trackedLabels[obj] or not obj:IsA("TextLabel") then return end
+    local clean = obj.Text:gsub("<[^>]+>", "")
+    local s, e, _, ms = string.find(clean, "(%d+%.?%d*)(%s*ms)")
+    if not s then return end
+    local stats = getPerformanceStats()
+    local role = string.find(clean, "Current:") and "current" or string.find(clean, "Target:") and "target" or string.find(clean, "Average:") and "average" or (stats and obj:IsDescendantOf(stats) and "net_top" or "server")
+    obj.RichText = (role == "server")
+    local data = { role = role, prefix = string.sub(clean, 1, s - 1), suffix = ms .. string.sub(clean, e + 1), origText = obj.Text, origColor = obj.TextColor3, lock = false }
+    trackedLabels[obj] = data
+    updateLabel(obj, data)
+    table.insert(pingConns, obj:GetPropertyChangedSignal("Text"):Connect(function() if not data.lock then updateLabel(obj, data) end end))
+end
+
+local function styleBar(obj, data)
+    if not lowMsEnabled or not obj or not obj.Parent then return end
+    data.lock = true
+    if obj:IsA("Frame") then obj.BackgroundColor3 = GREEN_COLOR else obj.ImageColor3 = GREEN_COLOR end
+    if data.mode == "top" then
+        obj.Size, obj.Position = UDim2.new(obj.Size.X.Scale, obj.Size.X.Offset, 0.12, 0), UDim2.new(obj.Position.X.Scale, obj.Position.X.Offset, 0.88, 0)
+    elseif data.mode == "bar" then
+        obj.Size, obj.Position = UDim2.new(obj.Size.X.Scale, obj.Size.X.Offset, 0.04, 0), UDim2.new(obj.Position.X.Scale, obj.Position.X.Offset, 0.96, 0)
+    end
+    data.lock = false
+end
+
+local function regBar(obj)
+    if not lowMsEnabled or trackedBars[obj] or not isGraphOrBar(obj) then return end
+    local sz = obj.AbsoluteSize
+    if (sz.X == 0 and sz.Y == 0) or (sz.Y <= 2 and (sz.X > 16 or sz.Y > 16)) then return end
+    local mode = (sz.X <= 16 and sz.Y <= 16) and "icon" or (obj.Parent and obj.Parent.AbsoluteSize.Y <= 55 and "top" or "bar")
+    local data = { mode = mode, origColor = obj:IsA("Frame") and obj.BackgroundColor3 or obj.ImageColor3, lock = false }
+    trackedBars[obj] = data
+    styleBar(obj, data)
+    local cp = obj:IsA("Frame") and "BackgroundColor3" or "ImageColor3"
+    table.insert(pingConns, obj:GetPropertyChangedSignal("Size"):Connect(function() if not data.lock then styleBar(obj, data) end end))
+    table.insert(pingConns, obj:GetPropertyChangedSignal("Position"):Connect(function() if not data.lock then styleBar(obj, data) end end))
+    table.insert(pingConns, obj:GetPropertyChangedSignal(cp):Connect(function() if not data.lock then styleBar(obj, data) end end))
+end
+
+local function stopLowMs()
+    lowMsEnabled = false
+    if pingThread then task.cancel(pingThread) pingThread = nil end
+    for _, c in ipairs(pingConns) do pcall(function() c:Disconnect() end) end
+    for lbl, d in pairs(trackedLabels) do pcall(function() lbl.RichText = false; lbl.Text = d.origText; lbl.TextColor3 = d.origColor end) end
+    for obj, d in pairs(trackedBars) do pcall(function() if obj:IsA("Frame") then obj.BackgroundColor3 = d.origColor else obj.ImageColor3 = d.origColor end end) end
+    pingConns, trackedLabels, trackedBars = {}, {}, {}
+end
+
+local function startLowMs()
+    stopLowMs()
+    local val = tonumber(PingBox.Text)
+    if val and val >= 0 then targetPing = math.floor(val) else PingBox.Text = tostring(targetPing) end
+    lowMsEnabled = true
+    for _, o in ipairs(playerGui:GetDescendants()) do regLabel(o) end
+    table.insert(pingConns, playerGui.DescendantAdded:Connect(function(o) if o:IsA("TextLabel") then task.defer(regLabel, o) end end))
+    pingThread = task.spawn(function()
+        while lowMsEnabled do
+            for l, d in pairs(trackedLabels) do updateLabel(l, d) end
+            local stats = getPerformanceStats()
+            if stats then
+                for _, lbl in ipairs(stats:GetDescendants()) do
+                    if lbl:IsA("TextLabel") and string.find(lbl.Text:gsub("<[^>]+>", ""), "Ping") then
+                        local cont = lbl.Parent
+                        while cont and cont.Parent ~= stats and cont.Parent ~= nil do
+                            if cont.AbsoluteSize.X >= 100 and cont.AbsoluteSize.Y >= 25 then break end
+                            cont = cont.Parent
+                        end
+                        if cont then
+                            for _, it in ipairs(cont:GetDescendants()) do
+                                if it:IsA("TextLabel") then regLabel(it) elseif it:IsA("Frame") or it:IsA("ImageLabel") then regBar(it) end
+                            end
+                        end
+                    end
+                end
+                for o, d in pairs(trackedBars) do styleBar(o, d) end
+            end
+            task.wait(0.5)
+        end
+    end)
+end
+
+PingToggle.MouseButton1Click:Connect(function()
+    if not lowMsEnabled then
+        startLowMs()
+        PingToggle.Text = "Вкл"
+        PingTitle.TextColor3 = Color3.fromRGB(235, 55, 55)
+        TweenService:Create(PingToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+    else
+        stopLowMs()
+        PingToggle.Text = "Выкл"
+        PingTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+        TweenService:Create(PingToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play()
+    end
+end)
+-- [БЛОК 9] Вкладка Game — Infinity Ultimate и Infinite HP
+do
+    local lp = LocalPlayer
+    local v0 = string.char
+    local v1 = string.byte
+    local v2 = string.sub
+    local v3 = bit32 or bit
+    local v4 = v3.bxor
+    local v5 = table.concat
+    local v6 = table.insert
+    local function dec(v18, v19)
+        local v20 = {}
+        for v162 = 1, #v18 do
+            v6(v20, v0(v4(v1(v2(v18, v162, v162 + 1)), v1(v2(v19, 1 + (v162 % #v19), 1 + (v162 % #v19) + 1))) % 256))
+        end
+        return v5(v20)
+    end
+
+    local InfUltCard = Instance.new("Frame", pages["Game"])
+    InfUltCard.Size = UDim2.new(1, -4, 0, 48)
+    InfUltCard.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+    Instance.new("UICorner", InfUltCard).CornerRadius = UDim.new(0, 6)
+    Instance.new("UIStroke", InfUltCard).Color = Color3.fromRGB(45, 45, 55)
+
+    local InfUltTitle = Instance.new("TextLabel", InfUltCard)
+    InfUltTitle.Size = UDim2.new(1, -130, 1, 0)
+    InfUltTitle.Position = UDim2.new(0, 14, 0, 0)
+    InfUltTitle.BackgroundTransparency = 1
+    InfUltTitle.Text = "Infinity Ultimate"
+    InfUltTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+    InfUltTitle.Font = Enum.Font.GothamBold
+    InfUltTitle.TextSize = 14
+    InfUltTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+    local InfUltToggle = Instance.new("TextButton", InfUltCard)
+    InfUltToggle.Size = UDim2.new(0, 105, 0, 30)
+    InfUltToggle.Position = UDim2.new(1, -117, 0.5, -15)
+    InfUltToggle.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
+    InfUltToggle.Text = "Выкл"
+    InfUltToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+    InfUltToggle.Font = Enum.Font.GothamBold
+    InfUltToggle.TextSize = 12
+    Instance.new("UICorner", InfUltToggle).CornerRadius = UDim.new(0, 6)
+
+    local infUltEnabled = false
+    local infUltThread = nil
+
+    local function stopInfUlt()
+        infUltEnabled = false
+        if infUltThread then
+            pcall(function() task.cancel(infUltThread) end)
+            infUltThread = nil
+        end
+    end
+
+    local function startInfUlt()
+        stopInfUlt()
+        infUltEnabled = true
+        infUltThread = task.spawn(function()
+            local remote = nil
+            local targetName = dec("\126\28\54\99\75\2\22\110\90\2\62\120\91\4\50\69\124\21\58\117\90\21\18\108\75\30\35", "\26\46\112\87")
+            local targetClass = dec("\139\38\166\123\171\186\96\162\188\45\191", "\212\217\67\203\20\223\223\37")
+            for _, desc in ipairs(game:GetDescendants()) do
+                if desc.Name == targetName and desc:IsA(targetClass) then
+                    remote = desc
+                    break
+                end
+            end
+            if not remote then return end
+
+            local payloadList = {
+                dec("\143\157\172\211\174\136\141\220\191\159\175\203", "\178\218\237\200"),
+                dec("\131\165\226\209\162\176\206\213\183\185\242\216", "\176\214\213\134"),
+                dec("\193\189\178\213\188\83\113\196", "\57\148\205\214\180\200\54"),
+                dec("\33\248\33\28\115\19\241\33\60", "\22\114\157\85\84"),
+                dec("\247\206\7\225\83\243\186\195\210", "\200\164\171\115\164\61\150"),
+                dec("\139\228\7\68\151\187\199\23\68\142\183\250\2", "\227\222\148\99\37"),
+                dec("\6\66\86\247\237\54\117\93\250\253", "\153\83\50\50\150"),
+                dec("\104\102\119\29\103\174\110\92\101\123", "\45\61\22\19\124\19\203"),
+                dec("\244\2\9\244\22\117\149\196\4\8\249", "\217\161\114\109\149\98\16"),
+                dec("\39\48\60\125\168\113\42\16", "\20\114\64\88\28\220"),
+                dec("\4\17\214\181\236\213\152\41\17", "\221\81\97\178\212\152\176"),
+                dec("\248\247\25\250\14\200\215\18\242\20\217\244", "\122\173\135\125\155"),
+                dec("\177\209\4\184\43\52\251\144\211\5\183\56\37\192", "\168\228\161\96\217\95\81"),
+                dec("\238\193\42\93\59\82\232\193\43\89\43", "\55\187\177\78\60\79"),
+                dec("\24\222\91\234\82\202\173\44\214\119\238\71\195\148\37", "\224\77\174\63\139\38\175"),
+                dec("\177\81\92\47\144\68\117\47\156\105\104", "\78\228\33\56"),
+                dec("\230\123\179\15", "\229\174\30\210\99"),
+                dec("\40\232\146\124\236\37\17\30\236\138\69\229", "\89\123\141\230\49\141\93"),
+                dec("\193\116\229\9\4\121\231\112\226\31", "\42\147\17\150\108\112")
+            }
+
+            local kPlayer = dec("\63\170\44\102\226\250", "\136\111\198\77\31\135")
+            local kName = dec("\54\48\151\115", "\201\98\105\199\54\221\132\119")
+            local kData = dec("\157\13\151\32", "\204\217\108\227\65\98\85")
+            local kVal = dec("\104\194\249\240\41", "\160\62\163\149\133\76")
+
+            while infUltEnabled do
+                for _, itemName in ipairs(payloadList) do
+                    if not infUltEnabled then break end
+                    pcall(function()
+                        remote:FireServer({
+                            [kPlayer] = lp,
+                            [kName] = itemName,
+                            [kData] = { [kVal] = 87366 + 12633 }
+                        })
+                    end)
+                end
+                task.wait(0.5)
+            end
+        end)
+    end
+
+    InfUltToggle.MouseButton1Click:Connect(function()
+        if not infUltEnabled then
+            startInfUlt()
+            InfUltToggle.Text = "Вкл"
+            InfUltTitle.TextColor3 = Color3.fromRGB(235, 55, 55)
+            TweenService:Create(InfUltToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+        else
+            stopInfUlt()
+            InfUltToggle.Text = "Выкл"
+            InfUltTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+            TweenService:Create(InfUltToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play()
+        end
+    end)
+
+    local InfHpCard = Instance.new("Frame", pages["Game"])
+    InfHpCard.Size = UDim2.new(1, -4, 0, 48)
+    InfHpCard.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+    Instance.new("UICorner", InfHpCard).CornerRadius = UDim.new(0, 6)
+    Instance.new("UIStroke", InfHpCard).Color = Color3.fromRGB(45, 45, 55)
+
+    local InfHpTitle = Instance.new("TextLabel", InfHpCard)
+    InfHpTitle.Size = UDim2.new(1, -130, 1, 0)
+    InfHpTitle.Position = UDim2.new(0, 14, 0, 0)
+    InfHpTitle.BackgroundTransparency = 1
+    InfHpTitle.Text = "Infinite HP"
+    InfHpTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+    InfHpTitle.Font = Enum.Font.GothamBold
+    InfHpTitle.TextSize = 14
+    InfHpTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+    local InfHpToggle = Instance.new("TextButton", InfHpCard)
+    InfHpToggle.Size = UDim2.new(0, 105, 0, 30)
+    InfHpToggle.Position = UDim2.new(1, -117, 0.5, -15)
+    InfHpToggle.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
+    InfHpToggle.Text = "Выкл"
+    InfHpToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+    InfHpToggle.Font = Enum.Font.GothamBold
+    InfHpToggle.TextSize = 12
+    Instance.new("UICorner", InfHpToggle).CornerRadius = UDim.new(0, 6)
+
+    local infHpEnabled = false
+    local infHpConn = nil
+
+    local function applyInfHp(char)
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        if hum then
+            pcall(function()
+                hum.MaxHealth = math.huge
+                hum.Health = hum.MaxHealth
+            end)
+        end
+    end
+
+    local function stopInfHp()
+        infHpEnabled = false
+        if infHpConn then
+            infHpConn:Disconnect()
+            infHpConn = nil
+        end
+    end
+
+    local function startInfHp()
+        stopInfHp()
+        infHpEnabled = true
+        applyInfHp(lp.Character)
+        infHpConn = RunService.Heartbeat:Connect(function()
+            if not infHpEnabled then return end
+            applyInfHp(lp.Character)
+        end)
+    end
+
+    InfHpToggle.MouseButton1Click:Connect(function()
+        if not infHpEnabled then
+            startInfHp()
+            InfHpToggle.Text = "Вкл"
+            InfHpTitle.TextColor3 = Color3.fromRGB(235, 55, 55)
+            TweenService:Create(InfHpToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+        else
+            stopInfHp()
+            InfHpToggle.Text = "Выкл"
+            InfHpTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+            TweenService:Create(InfHpToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play()
+        end
+    end)
+end
+-- [БЛОК 10] Вкладка Input — Anti-Input-Lag V1 и V2
+for _, child in ipairs(pages["Input"]:GetChildren()) do
+    if not child:IsA("UIListLayout") then
+        child:Destroy()
+    end
+end
+
+local WarnCard = Instance.new("Frame", pages["Input"])
+WarnCard.Size = UDim2.new(1, -4, 0, 56)
+WarnCard.BackgroundColor3 = Color3.fromRGB(35, 20, 22)
+Instance.new("UICorner", WarnCard).CornerRadius = UDim.new(0, 6)
+local WarnStroke = Instance.new("UIStroke", WarnCard)
+WarnStroke.Color = Color3.fromRGB(220, 50, 50)
+WarnStroke.Thickness = 1
+
+local WarnText = Instance.new("TextLabel", WarnCard)
+WarnText.Size = UDim2.new(1, -24, 1, -12)
+WarnText.Position = UDim2.new(0, 12, 0, 6)
+WarnText.BackgroundTransparency = 1
+WarnText.Text = "⚠ Чтобы избежать лагов, лучше не включать сразу 2 версии, это будет сильно нагружать роблокс и портить вам фпс"
+WarnText.TextColor3 = Color3.fromRGB(255, 190, 190)
+WarnText.Font = Enum.Font.GothamSemibold
+WarnText.TextSize = 12
+WarnText.TextWrapped = true
+WarnText.TextXAlignment = Enum.TextXAlignment.Left
+
+local InputV1Card = Instance.new("Frame", pages["Input"])
+InputV1Card.Size = UDim2.new(1, -4, 0, 48)
+InputV1Card.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+Instance.new("UICorner", InputV1Card).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", InputV1Card).Color = Color3.fromRGB(45, 45, 55)
+
+local V1Title = Instance.new("TextLabel", InputV1Card)
+V1Title.Size = UDim2.new(1, -130, 1, 0)
+V1Title.Position = UDim2.new(0, 14, 0, 0)
+V1Title.BackgroundTransparency = 1
+V1Title.Text = "Anti-Input-Lag V1"
+V1Title.TextColor3 = Color3.fromRGB(235, 235, 240)
+V1Title.Font = Enum.Font.GothamBold
+V1Title.TextSize = 14
+V1Title.TextXAlignment = Enum.TextXAlignment.Left
+
+local V1Toggle = Instance.new("TextButton", InputV1Card)
+V1Toggle.Size = UDim2.new(0, 105, 0, 30)
+V1Toggle.Position = UDim2.new(1, -117, 0.5, -15)
+V1Toggle.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
+V1Toggle.Text = "Выкл"
+V1Toggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+V1Toggle.Font = Enum.Font.GothamBold
+V1Toggle.TextSize = 12
+Instance.new("UICorner", V1Toggle).CornerRadius = UDim.new(0, 6)
+
+local InputV2Card = Instance.new("Frame", pages["Input"])
+InputV2Card.Size = UDim2.new(1, -4, 0, 48)
+InputV2Card.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+Instance.new("UICorner", InputV2Card).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", InputV2Card).Color = Color3.fromRGB(45, 45, 55)
+
+local V2Title = Instance.new("TextLabel", InputV2Card)
+V2Title.Size = UDim2.new(1, -130, 1, 0)
+V2Title.Position = UDim2.new(0, 14, 0, 0)
+V2Title.BackgroundTransparency = 1
+V2Title.Text = "Anti-Input-Lag V2"
+V2Title.TextColor3 = Color3.fromRGB(235, 235, 240)
+V2Title.Font = Enum.Font.GothamBold
+V2Title.TextSize = 14
+V2Title.TextXAlignment = Enum.TextXAlignment.Left
+
+local V2Toggle = Instance.new("TextButton", InputV2Card)
+V2Toggle.Size = UDim2.new(0, 105, 0, 30)
+V2Toggle.Position = UDim2.new(1, -117, 0.5, -15)
+V2Toggle.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
+V2Toggle.Text = "Выкл"
+V2Toggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+V2Toggle.Font = Enum.Font.GothamBold
+V2Toggle.TextSize = 12
+Instance.new("UICorner", V2Toggle).CornerRadius = UDim.new(0, 6)
+
+local v1Enabled, v1Conns, lastInput = false, {}, {}
+_G.KatenIsKeyDown = function(key) return lastInput[key] == true end
+
+local function stopAntiLagV1()
+    for _, c in ipairs(v1Conns) do pcall(function() c:Disconnect() end) end
+    v1Conns = {}
+    table.clear(lastInput)
+end
+
+local function startAntiLagV1()
+    stopAntiLagV1()
+    table.insert(v1Conns, RunService.RenderStepped:Connect(function()
+        for k in pairs(lastInput) do lastInput[k] = nil end
+    end))
+    table.insert(v1Conns, UserInputService.InputBegan:Connect(function(input, gp)
+        if not gp then lastInput[input.KeyCode] = true end
+    end))
+    table.insert(v1Conns, UserInputService.InputEnded:Connect(function(input)
+        lastInput[input.KeyCode] = false
+    end))
+    table.insert(v1Conns, RunService.RenderStepped:Connect(function()
+        if _G.KatenIsKeyDown(Enum.KeyCode.F) then end
+    end))
+end
+
+local v2Enabled, v2Conns, keystates, isCooldownV2 = false, {}, {}, false
+_G.KatenIsKeyDownV2 = function(key) return keystates[key] == true end
+
+local function stopAntiLagV2()
+    for _, c in ipairs(v2Conns) do pcall(function() c:Disconnect() end) end
+    v2Conns, isCooldownV2 = {}, false
+    table.clear(keystates)
+end
+
+local function startAntiLagV2()
+    stopAntiLagV2()
+    table.insert(v2Conns, UserInputService.InputBegan:Connect(function(input, gameProcessed)
+        if not gameProcessed and input.KeyCode ~= Enum.KeyCode.Unknown then keystates[input.KeyCode] = true end
+    end))
+    table.insert(v2Conns, UserInputService.InputEnded:Connect(function(input)
+        if input.KeyCode ~= Enum.KeyCode.Unknown then keystates[input.KeyCode] = false end
+    end))
+    table.insert(v2Conns, UserInputService.TextBoxFocusReleased:Connect(function() table.clear(keystates) end))
+    table.insert(v2Conns, UserInputService.WindowFocusReleased:Connect(function() table.clear(keystates) end))
+    table.insert(v2Conns, RunService.Heartbeat:Connect(function()
+        if _G.KatenIsKeyDownV2(Enum.KeyCode.F) and not isCooldownV2 then
+            isCooldownV2 = true
+            print("Моментальный удар/деш активирован!")
+            task.delay(0.3, function() isCooldownV2 = false end)
+        end
+    end))
+end
+
+V1Toggle.MouseButton1Click:Connect(function()
+    v1Enabled = not v1Enabled
+    if v1Enabled then
+        startAntiLagV1()
+        V1Toggle.Text = "Вкл"
+        V1Title.TextColor3 = Color3.fromRGB(235, 55, 55)
+        TweenService:Create(V1Toggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+    else
+        stopAntiLagV1()
+        V1Toggle.Text = "Выкл"
+        V1Title.TextColor3 = Color3.fromRGB(235, 235, 240)
+        TweenService:Create(V1Toggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play()
+    end
+end)
+
+V2Toggle.MouseButton1Click:Connect(function()
+    v2Enabled = not v2Enabled
+    if v2Enabled then
+        startAntiLagV2()
+        V2Toggle.Text = "Вкл"
+        V2Title.TextColor3 = Color3.fromRGB(235, 55, 55)
+        TweenService:Create(V2Toggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+    else
+        stopAntiLagV2()
+        V2Toggle.Text = "Выкл"
+        V2Title.TextColor3 = Color3.fromRGB(235, 235, 240)
+        TweenService:Create(V2Toggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play()
+    end
+end)
+-- [БЛОК 11] Вкладка Player — NoStun
+for _, child in ipairs(pages["Player"]:GetChildren()) do
+    if not child:IsA("UIListLayout") then
+        child:Destroy()
+    end
+end
+
+_G.Speed = 25
+
+local NoStunCard = Instance.new("Frame", pages["Player"])
+NoStunCard.Size = UDim2.new(1, -4, 0, 86)
+NoStunCard.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+Instance.new("UICorner", NoStunCard).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", NoStunCard).Color = Color3.fromRGB(45, 45, 55)
+
+local NoStunTitle = Instance.new("TextLabel", NoStunCard)
+NoStunTitle.Size = UDim2.new(1, -130, 0, 42)
+NoStunTitle.Position = UDim2.new(0, 14, 0, 0)
+NoStunTitle.BackgroundTransparency = 1
+NoStunTitle.Text = "NoStun"
+NoStunTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+NoStunTitle.Font = Enum.Font.GothamBold
+NoStunTitle.TextSize = 14
+NoStunTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local NoStunToggle = Instance.new("TextButton", NoStunCard)
+NoStunToggle.Size = UDim2.new(0, 105, 0, 28)
+NoStunToggle.Position = UDim2.new(1, -117, 0, 7)
+NoStunToggle.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
+NoStunToggle.Text = "Выкл"
+NoStunToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+NoStunToggle.Font = Enum.Font.GothamBold
+NoStunToggle.TextSize = 12
+Instance.new("UICorner", NoStunToggle).CornerRadius = UDim.new(0, 6)
+
+local NoStunSpeedLabel = Instance.new("TextLabel", NoStunCard)
+NoStunSpeedLabel.Size = UDim2.new(1, -130, 0, 38)
+NoStunSpeedLabel.Position = UDim2.new(0, 14, 0, 44)
+NoStunSpeedLabel.BackgroundTransparency = 1
+NoStunSpeedLabel.Text = "Скорость (Speed):"
+NoStunSpeedLabel.TextColor3 = Color3.fromRGB(185, 185, 195)
+NoStunSpeedLabel.Font = Enum.Font.Gotham
+NoStunSpeedLabel.TextSize = 12
+NoStunSpeedLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local NoStunSpeedBox = Instance.new("TextBox", NoStunCard)
+NoStunSpeedBox.Size = UDim2.new(0, 105, 0, 26)
+NoStunSpeedBox.Position = UDim2.new(1, -117, 0, 50)
+NoStunSpeedBox.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
+NoStunSpeedBox.Text = tostring(_G.Speed)
+NoStunSpeedBox.PlaceholderText = "25"
+NoStunSpeedBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+NoStunSpeedBox.Font = Enum.Font.GothamBold
+NoStunSpeedBox.TextSize = 12
+Instance.new("UICorner", NoStunSpeedBox).CornerRadius = UDim.new(0, 5)
+Instance.new("UIStroke", NoStunSpeedBox).Color = Color3.fromRGB(60, 60, 70)
+
+NoStunSpeedBox.FocusLost:Connect(function()
+    local val = tonumber((NoStunSpeedBox.Text:gsub(",", ".")))
+    if val and val > 0 then
+        _G.Speed = val
+        NoStunSpeedBox.Text = tostring(val)
+    else
+        NoStunSpeedBox.Text = tostring(_G.Speed)
+    end
+end)
+
+local noStunEnabled = false
+local noStunConn = nil
+local savedNormalSpeed = 16
+
+local function stopNoStun()
+    noStunEnabled = false
+    if noStunConn then
+        noStunConn:Disconnect()
+        noStunConn = nil
+    end
+    local char = LocalPlayer.Character
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+    if hum then hum.WalkSpeed = savedNormalSpeed end
+end
+
+local function startNoStun()
+    stopNoStun()
+    noStunEnabled = true
+    local c = LocalPlayer.Character
+    local h = c and c:FindFirstChildOfClass("Humanoid")
+    if h and h.WalkSpeed > 6 then savedNormalSpeed = h.WalkSpeed end
+
+    noStunConn = RunService.Stepped:Connect(function(_, dt)
+        if not noStunEnabled then return end
+        if UserInputService:GetFocusedTextBox() then return end
+
+        local char = LocalPlayer.Character
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        local root = char and char:FindFirstChild("HumanoidRootPart")
+        if not hum or not root then return end
+
+        root.Anchored = false
+        hum.PlatformStand = false
+        hum.WalkSpeed = _G.Speed
+
+        local cam = Workspace.CurrentCamera
+        local moveDir = Vector3.zero
+        if cam then
+            local look = Vector3.new(cam.CFrame.LookVector.X, 0, cam.CFrame.LookVector.Z)
+            local right = Vector3.new(cam.CFrame.RightVector.X, 0, cam.CFrame.RightVector.Z)
+            if look.Magnitude > 0 then look = look.Unit end
+            if right.Magnitude > 0 then right = right.Unit end
+
+            if UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir += look end
+            if UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir -= look end
+            if UserInputService:IsKeyDown(Enum.KeyCode.D) then moveDir += right end
+            if UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir -= right end
+        end
+
+        if moveDir.Magnitude > 0 then
+            local dir = moveDir.Unit
+            root.CFrame = root.CFrame + (dir * _G.Speed * dt)
+            root.AssemblyLinearVelocity = Vector3.new(dir.X * _G.Speed, root.AssemblyLinearVelocity.Y, dir.Z * _G.Speed)
+        end
+    end)
+end
+
+NoStunToggle.MouseButton1Click:Connect(function()
+    if not noStunEnabled then
+        startNoStun()
+        NoStunToggle.Text = "Вкл"
+        NoStunTitle.TextColor3 = Color3.fromRGB(235, 55, 55)
+        TweenService:Create(NoStunToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+    else
+        stopNoStun()
+        NoStunToggle.Text = "Выкл"
+        NoStunTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+        TweenService:Create(NoStunToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play()
+    end
+end)
+-- [БЛОК 12] Вкладка Player — Hitbox
+_G.HeadSize = 1
+_G.Disabled = false
+_G.HitboxUI = {}
+
+local HitboxCard = Instance.new("Frame", pages["Player"])
+HitboxCard.Size = UDim2.new(1, -4, 0, 86)
+HitboxCard.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+Instance.new("UICorner", HitboxCard).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", HitboxCard).Color = Color3.fromRGB(45, 45, 55)
+
+local HitboxTitle = Instance.new("TextLabel", HitboxCard)
+HitboxTitle.Size = UDim2.new(1, -130, 0, 42)
+HitboxTitle.Position = UDim2.new(0, 14, 0, 0)
+HitboxTitle.BackgroundTransparency = 1
+HitboxTitle.Text = "Hitbox"
+HitboxTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+HitboxTitle.Font = Enum.Font.GothamBold
+HitboxTitle.TextSize = 14
+HitboxTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local HitboxToggle = Instance.new("TextButton", HitboxCard)
+HitboxToggle.Size = UDim2.new(0, 105, 0, 28)
+HitboxToggle.Position = UDim2.new(1, -117, 0, 7)
+HitboxToggle.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
+HitboxToggle.Text = "Выкл"
+HitboxToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+HitboxToggle.Font = Enum.Font.GothamBold
+HitboxToggle.TextSize = 12
+Instance.new("UICorner", HitboxToggle).CornerRadius = UDim.new(0, 6)
+
+local HitboxLabel = Instance.new("TextLabel", HitboxCard)
+HitboxLabel.Size = UDim2.new(1, -130, 0, 38)
+HitboxLabel.Position = UDim2.new(0, 14, 0, 44)
+HitboxLabel.BackgroundTransparency = 1
+HitboxLabel.Text = "Размер хитбокса:"
+HitboxLabel.TextColor3 = Color3.fromRGB(185, 185, 195)
+HitboxLabel.Font = Enum.Font.Gotham
+HitboxLabel.TextSize = 12
+HitboxLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local HitboxBox = Instance.new("TextBox", HitboxCard)
+HitboxBox.Size = UDim2.new(0, 105, 0, 26)
+HitboxBox.Position = UDim2.new(1, -117, 0, 50)
+HitboxBox.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
+HitboxBox.Text = "1"
+HitboxBox.PlaceholderText = "1"
+HitboxBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+HitboxBox.Font = Enum.Font.GothamBold
+HitboxBox.TextSize = 12
+Instance.new("UICorner", HitboxBox).CornerRadius = UDim.new(0, 5)
+Instance.new("UIStroke", HitboxBox).Color = Color3.fromRGB(60, 60, 70)
+
+_G.HitboxUI.Title = HitboxTitle
+_G.HitboxUI.Toggle = HitboxToggle
+_G.HitboxUI.Box = HitboxBox
+
+if _G.KatenHitboxConn then
+    _G.KatenHitboxConn:Disconnect()
+    _G.KatenHitboxConn = nil
+end
+
+local function parseSize()
+    local val = tonumber((HitboxBox.Text:gsub(",", ".")))
+    if val and val > 0 then
+        _G.HeadSize = val
+        return val
+    end
+    return nil
+end
+
+HitboxBox:GetPropertyChangedSignal("Text"):Connect(function()
+    parseSize()
+end)
+
+HitboxBox.FocusLost:Connect(function()
+    parseSize()
+    HitboxBox.Text = tostring(_G.HeadSize)
+end)
+
+local function stopHitbox()
+    _G.Disabled = false
+    if _G.KatenHitboxConn then
+        _G.KatenHitboxConn:Disconnect()
+        _G.KatenHitboxConn = nil
+    end
+    for _, v in ipairs(Players:GetPlayers()) do
+        if v ~= LocalPlayer then
+            pcall(function()
+                local hrp = v.Character and v.Character:FindFirstChild("HumanoidRootPart")
+                if hrp then
+                    hrp.Size = Vector3.new(2, 2, 1)
+                    hrp.Transparency = 1
+                    hrp.Material = Enum.Material.Plastic
+                end
+            end)
+        end
+    end
+end
+
+local function startHitbox()
+    stopHitbox()
+    if not parseSize() then
+        _G.HeadSize = 1
+        HitboxBox.Text = "1"
+    end
+    _G.Disabled = true
+
+    _G.KatenHitboxConn = RunService.Stepped:Connect(function()
+        if not _G.Disabled then return end
+        local sz = _G.HeadSize
+        local targetSize = Vector3.new(sz, sz, sz)
+
+        for _, v in ipairs(Players:GetPlayers()) do
+            if v ~= LocalPlayer and v.Character then
+                local hrp = v.Character:FindFirstChild("HumanoidRootPart")
+                if hrp then
+                    if hrp.Size ~= targetSize then
+                        hrp.Size = targetSize
+                    end
+                    if hrp.Transparency ~= 0.7 then
+                        hrp.Transparency = 0.7
+                        hrp.BrickColor = BrickColor.new("Really blue")
+                        hrp.Material = Enum.Material.Neon
+                    end
+                    hrp.CanCollide = false
+                end
+            end
+        end
+    end)
+end
+
+HitboxToggle.MouseButton1Click:Connect(function()
+    if not _G.Disabled then
+        startHitbox()
+        HitboxToggle.Text = "Вкл"
+        HitboxTitle.TextColor3 = Color3.fromRGB(235, 55, 55)
+        TweenService:Create(HitboxToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+    else
+        stopHitbox()
+        HitboxToggle.Text = "Выкл"
+        HitboxTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+        TweenService:Create(HitboxToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play()
+    end
+end)
+-- [БЛОК 13] Вкладка Player — Fly
+_G.KatenFlySpeed = 1
+_G.FlyUI = {}
+
+local FlyCard = Instance.new("Frame", pages["Player"])
+FlyCard.Size = UDim2.new(1, -4, 0, 86)
+FlyCard.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+Instance.new("UICorner", FlyCard).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", FlyCard).Color = Color3.fromRGB(45, 45, 55)
+
+local FlyTitle = Instance.new("TextLabel", FlyCard)
+FlyTitle.Size = UDim2.new(1, -130, 0, 42)
+FlyTitle.Position = UDim2.new(0, 14, 0, 0)
+FlyTitle.BackgroundTransparency = 1
+FlyTitle.Text = "Fly"
+FlyTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+FlyTitle.Font = Enum.Font.GothamBold
+FlyTitle.TextSize = 14
+FlyTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local FlyToggle = Instance.new("TextButton", FlyCard)
+FlyToggle.Size = UDim2.new(0, 105, 0, 28)
+FlyToggle.Position = UDim2.new(1, -117, 0, 7)
+FlyToggle.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
+FlyToggle.Text = "Выкл"
+FlyToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+FlyToggle.Font = Enum.Font.GothamBold
+FlyToggle.TextSize = 12
+Instance.new("UICorner", FlyToggle).CornerRadius = UDim.new(0, 6)
+
+local FlyLabel = Instance.new("TextLabel", FlyCard)
+FlyLabel.Size = UDim2.new(1, -130, 0, 38)
+FlyLabel.Position = UDim2.new(0, 14, 0, 44)
+FlyLabel.BackgroundTransparency = 1
+FlyLabel.Text = "Скорость полёта:"
+FlyLabel.TextColor3 = Color3.fromRGB(185, 185, 195)
+FlyLabel.Font = Enum.Font.Gotham
+FlyLabel.TextSize = 12
+FlyLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local FlyBox = Instance.new("TextBox", FlyCard)
+FlyBox.Size = UDim2.new(0, 105, 0, 26)
+FlyBox.Position = UDim2.new(1, -117, 0, 50)
+FlyBox.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
+FlyBox.Text = "1"
+FlyBox.PlaceholderText = "1"
+FlyBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+FlyBox.Font = Enum.Font.GothamBold
+FlyBox.TextSize = 12
+Instance.new("UICorner", FlyBox).CornerRadius = UDim.new(0, 5)
+Instance.new("UIStroke", FlyBox).Color = Color3.fromRGB(60, 60, 70)
+
+_G.FlyUI.Title = FlyTitle
+_G.FlyUI.Toggle = FlyToggle
+_G.FlyUI.Box = FlyBox
+
+local flyEnabled = false
+local flyKeyDown, flyKeyUp, mobileFlyConn = nil, nil, nil
+local CONTROL = {F = 0, B = 0, L = 0, R = 0, Q = 0, E = 0}
+local lCONTROL = {F = 0, B = 0, L = 0, R = 0, Q = 0, E = 0}
+
+local function getRootPart(char)
+    if not char then return nil end
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    return (hum and hum.RootPart) or char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Torso")
+end
+
+local function updateFlySpeed()
+    local val = tonumber((FlyBox.Text:gsub(",", ".")))
+    if val and val > 0 then
+        _G.KatenFlySpeed = val
+        if CONTROL.F > 0 then CONTROL.F = val end
+        if CONTROL.B < 0 then CONTROL.B = -val end
+        if CONTROL.L < 0 then CONTROL.L = -val end
+        if CONTROL.R > 0 then CONTROL.R = val end
+        if CONTROL.Q > 0 then CONTROL.Q = val * 2 end
+        if CONTROL.E < 0 then CONTROL.E = -val * 2 end
+        return val
+    end
+    return nil
+end
+
+FlyBox:GetPropertyChangedSignal("Text"):Connect(updateFlySpeed)
+FlyBox.FocusLost:Connect(function()
+    updateFlySpeed()
+    FlyBox.Text = tostring(_G.KatenFlySpeed)
+end)
+
+local function stopFly()
+    flyEnabled = false
+    if flyKeyDown then flyKeyDown:Disconnect(); flyKeyDown = nil end
+    if flyKeyUp then flyKeyUp:Disconnect(); flyKeyUp = nil end
+    if mobileFlyConn then mobileFlyConn:Disconnect(); mobileFlyConn = nil end
+
+    CONTROL = {F = 0, B = 0, L = 0, R = 0, Q = 0, E = 0}
+    lCONTROL = {F = 0, B = 0, L = 0, R = 0, Q = 0, E = 0}
+
+    local char = LocalPlayer and LocalPlayer.Character
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+    local root = getRootPart(char)
+
+    if hum then hum.PlatformStand = false end
+    if root then
+        if root:FindFirstChild("KatenFlyGyro") then root.KatenFlyGyro:Destroy() end
+        if root:FindFirstChild("KatenFlyVel") then root.KatenFlyVel:Destroy() end
+    end
+    pcall(function() Workspace.CurrentCamera.CameraType = Enum.CameraType.Custom end)
+end
+
+local function startFly()
+    stopFly()
+    if not updateFlySpeed() then
+        _G.KatenFlySpeed = 1
+        FlyBox.Text = "1"
+    end
+    flyEnabled = true
+
+    local char = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+    local hum = char:WaitForChild("Humanoid")
+    local T = getRootPart(char)
+    if not T then return end
+
+    local isMobile = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+
+    if isMobile then
+        local v3none, v3zero, v3inf = Vector3.new(), Vector3.new(0, 0, 0), Vector3.new(9e9, 9e9, 9e9)
+        local controlModule = require(LocalPlayer.PlayerScripts:WaitForChild("PlayerModule"):WaitForChild("ControlModule"))
+
+        local bv = Instance.new("BodyVelocity", T)
+        bv.Name = "KatenFlyVel"
+        bv.MaxForce = v3zero
+        bv.Velocity = v3zero
+
+        local bg = Instance.new("BodyGyro", T)
+        bg.Name = "KatenFlyGyro"
+        bg.MaxTorque = v3inf
+        bg.P = 1000
+        bg.D = 50
+
+        mobileFlyConn = RunService.RenderStepped:Connect(function()
+            if not flyEnabled then return end
+            char = LocalPlayer.Character
+            hum = char and char:FindFirstChildOfClass("Humanoid")
+            T = getRootPart(char)
+            local cam = Workspace.CurrentCamera
+            if hum and T and T:FindFirstChild("KatenFlyVel") and T:FindFirstChild("KatenFlyGyro") then
+                bv.MaxForce = v3inf
+                bg.MaxTorque = v3inf
+                hum.PlatformStand = true
+                bg.CFrame = cam.CoordinateFrame
+                bv.Velocity = v3none
+
+                local dir = controlModule:GetMoveVector()
+                local spd = _G.KatenFlySpeed * 50
+                if dir.X ~= 0 then
+                    bv.Velocity = bv.Velocity + cam.CFrame.RightVector * (dir.X * spd)
+                end
+                if dir.Z ~= 0 then
+                    bv.Velocity = bv.Velocity - cam.CFrame.LookVector * (dir.Z * spd)
+                end
+            end
+        end)
+    else
+        local SPEED = 0
+        local BG = Instance.new("BodyGyro", T)
+        BG.Name = "KatenFlyGyro"
+        BG.P = 9e4
+        BG.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+        BG.CFrame = T.CFrame
+
+        local BV = Instance.new("BodyVelocity", T)
+        BV.Name = "KatenFlyVel"
+        BV.Velocity = Vector3.new(0, 0, 0)
+        BV.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+
+        task.spawn(function()
+            repeat
+                task.wait()
+                local cam = Workspace.CurrentCamera
+                if hum then hum.PlatformStand = true end
+
+                if CONTROL.L + CONTROL.R ~= 0 or CONTROL.F + CONTROL.B ~= 0 or CONTROL.Q + CONTROL.E ~= 0 then
+                    SPEED = 50
+                elseif SPEED ~= 0 then
+                    SPEED = 0
+                end
+
+                if (CONTROL.L + CONTROL.R) ~= 0 or (CONTROL.F + CONTROL.B) ~= 0 or (CONTROL.Q + CONTROL.E) ~= 0 then
+                    BV.Velocity = ((cam.CFrame.LookVector * (CONTROL.F + CONTROL.B)) + ((cam.CFrame * CFrame.new(CONTROL.L + CONTROL.R, (CONTROL.F + CONTROL.B + CONTROL.Q + CONTROL.E) * 0.2, 0).Position) - cam.CFrame.Position)) * SPEED
+                    lCONTROL = {F = CONTROL.F, B = CONTROL.B, L = CONTROL.L, R = CONTROL.R}
+                elseif SPEED ~= 0 then
+                    BV.Velocity = ((cam.CFrame.LookVector * (lCONTROL.F + lCONTROL.B)) + ((cam.CFrame * CFrame.new(lCONTROL.L + lCONTROL.R, (lCONTROL.F + lCONTROL.B + lCONTROL.Q + lCONTROL.E) * 0.2, 0).Position) - cam.CFrame.Position)) * SPEED
+                else
+                    BV.Velocity = Vector3.new(0, 0, 0)
+                end
+                BG.CFrame = cam.CFrame
+            until not flyEnabled
+
+            if BG then BG:Destroy() end
+            if BV then BV:Destroy() end
+            if hum then hum.PlatformStand = false end
+        end)
+
+        flyKeyDown = UserInputService.InputBegan:Connect(function(input, processed)
+            if processed or not flyEnabled then return end
+            local spd = _G.KatenFlySpeed
+            if input.KeyCode == Enum.KeyCode.W then CONTROL.F = spd
+            elseif input.KeyCode == Enum.KeyCode.S then CONTROL.B = -spd
+            elseif input.KeyCode == Enum.KeyCode.A then CONTROL.L = -spd
+            elseif input.KeyCode == Enum.KeyCode.D then CONTROL.R = spd
+            elseif input.KeyCode == Enum.KeyCode.E then CONTROL.Q = spd * 2
+            elseif input.KeyCode == Enum.KeyCode.Q then CONTROL.E = -spd * 2 end
+            pcall(function() Workspace.CurrentCamera.CameraType = Enum.CameraType.Track end)
+        end)
+
+        flyKeyUp = UserInputService.InputEnded:Connect(function(input, processed)
+            if processed then return end
+            if input.KeyCode == Enum.KeyCode.W then CONTROL.F = 0
+            elseif input.KeyCode == Enum.KeyCode.S then CONTROL.B = 0
+            elseif input.KeyCode == Enum.KeyCode.A then CONTROL.L = 0
+            elseif input.KeyCode == Enum.KeyCode.D then CONTROL.R = 0
+            elseif input.KeyCode == Enum.KeyCode.E then CONTROL.Q = 0
+            elseif input.KeyCode == Enum.KeyCode.Q then CONTROL.E = 0 end
+        end)
+    end
+end
+
+FlyToggle.MouseButton1Click:Connect(function()
+    if not flyEnabled then
+        startFly()
+        FlyToggle.Text = "Вкл"
+        FlyTitle.TextColor3 = Color3.fromRGB(235, 55, 55)
+        TweenService:Create(FlyToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+    else
+        stopFly()
+        FlyToggle.Text = "Выкл"
+        FlyTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+        TweenService:Create(FlyToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play()
+    end
+end)
+-- [БЛОК 14] Вкладка Farm — Auto duel
+local AutoDuelCard = Instance.new("Frame", pages["Farm"])
+AutoDuelCard.Size = UDim2.new(1, -4, 0, 72)
+AutoDuelCard.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+Instance.new("UICorner", AutoDuelCard).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", AutoDuelCard).Color = Color3.fromRGB(45, 45, 55)
+
+local AutoDuelTitle = Instance.new("TextLabel", AutoDuelCard)
+AutoDuelTitle.Size = UDim2.new(1, -130, 0, 36)
+AutoDuelTitle.Position = UDim2.new(0, 14, 0, 2)
+AutoDuelTitle.BackgroundTransparency = 1
+AutoDuelTitle.Text = "Auto duel"
+AutoDuelTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+AutoDuelTitle.Font = Enum.Font.GothamBold
+AutoDuelTitle.TextSize = 14
+AutoDuelTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local AutoDuelStatus = Instance.new("TextLabel", AutoDuelCard)
+AutoDuelStatus.Size = UDim2.new(1, -130, 0, 26)
+AutoDuelStatus.Position = UDim2.new(0, 14, 0, 38)
+AutoDuelStatus.BackgroundTransparency = 1
+AutoDuelStatus.Text = "Status: OFF"
+AutoDuelStatus.TextColor3 = Color3.fromRGB(165, 165, 175)
+AutoDuelStatus.Font = Enum.Font.Gotham
+AutoDuelStatus.TextSize = 12
+AutoDuelStatus.TextXAlignment = Enum.TextXAlignment.Left
+
+local AutoDuelToggle = Instance.new("TextButton", AutoDuelCard)
+AutoDuelToggle.Size = UDim2.new(0, 105, 0, 30)
+AutoDuelToggle.Position = UDim2.new(1, -117, 0.5, -15)
+AutoDuelToggle.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
+AutoDuelToggle.Text = "Выкл"
+AutoDuelToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+AutoDuelToggle.Font = Enum.Font.GothamBold
+AutoDuelToggle.TextSize = 12
+Instance.new("UICorner", AutoDuelToggle).CornerRadius = UDim.new(0, 6)
+
+local duelRunning = false
+local duelEConnection = nil
+
+local function stopDuelE()
+    if duelEConnection then
+        duelEConnection:Disconnect()
+        duelEConnection = nil
+    end
+    pcall(function()
+        VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.E, false, game)
+    end)
+end
+
+local function isDuelDead()
+    local char = LocalPlayer.Character
+    if not char or not char:FindFirstChild("Humanoid") or char.Humanoid.Health <= 0 then
+        return true
+    end
+    local deathType = ReplicatedStorage:FindFirstChild("DeathType")
+    if deathType and deathType.Value ~= "" then return true end
+    local showModule = ReplicatedStorage:FindFirstChild("ShowModule")
+    if showModule and showModule:FindFirstChild("Fall you to Death") then return true end
+    return false
+end
+
+local function getDuelTarget()
+    local box = Workspace:FindFirstChild("DuelOutsideBox", true)
+    if box then return box end
+
+    for _, v in ipairs(Workspace:GetDescendants()) do
+        if v:IsA("TextLabel") or v:IsA("BillboardGui") then
+            local text = string.lower(tostring(v.Text or ""))
+            if text:find("dueling") then
+                return v.Adornee or v.Parent
+            end
+        end
+    end
+    return nil
+end
+
+local function tryJoinDuel()
+    local char = LocalPlayer.Character
+    if not char then return false end
+    local root = char:FindFirstChild("HumanoidRootPart")
+    if not root then return false end
+
+    local target = getDuelTarget()
+    if not target then return false end
+
+    local pos = target:IsA("BasePart") and target.Position or target:GetPivot().Position
+
+    root.CFrame = CFrame.new(pos + Vector3.new(0, 5, 0))
+    task.wait(0.12)
+
+    stopDuelE()
+    duelEConnection = RunService.Heartbeat:Connect(function()
+        if not duelRunning then return end
+        VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.E, false, game)
+    end)
+
+    task.wait(2)
+    stopDuelE()
+    return true
+end
+
+local function duelFarmLoop()
+    while duelRunning do
+        if isDuelDead() then
+            AutoDuelStatus.Text = "Status: Dead - waiting respawn..."
+            stopDuelE()
+
+            repeat
+                task.wait(0.5)
+            until not isDuelDead() or not duelRunning
+
+            if not duelRunning then break end
+
+            AutoDuelStatus.Text = "Status: Respawned! Starting rejoin..."
+            task.wait(1.5)
+
+            for i = 1, 8 do
+                if not duelRunning or isDuelDead() then break end
+                AutoDuelStatus.Text = "Status: Rejoin attempt " .. i
+                tryJoinDuel()
+                task.wait(0.7)
+            end
+        else
+            AutoDuelStatus.Text = "Status: Trying to join..."
+            tryJoinDuel()
+            task.wait(1)
+        end
+    end
+
+    stopDuelE()
+    AutoDuelStatus.Text = "Status: OFF"
+end
+
+AutoDuelToggle.MouseButton1Click:Connect(function()
+    duelRunning = not duelRunning
+
+    if duelRunning then
+        AutoDuelToggle.Text = "Вкл"
+        AutoDuelTitle.TextColor3 = Color3.fromRGB(235, 55, 55)
+        AutoDuelStatus.Text = "Status: Starting..."
+        TweenService:Create(AutoDuelToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+        task.spawn(duelFarmLoop)
+    else
+        AutoDuelToggle.Text = "Выкл"
+        AutoDuelTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+        stopDuelE()
+        AutoDuelStatus.Text = "Status: OFF"
+        TweenService:Create(AutoDuelToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play()
+    end
+end)
+
+LocalPlayer.Idled:Connect(function()
+    VirtualUser:CaptureController()
+    VirtualUser:ClickButton2(Vector2.new())
+end)
+-- [БЛОК 15] Вкладка Farm — Auto 1 (спамер клавиши "1")
+local AutoOneCard = Instance.new("Frame", pages["Farm"])
+AutoOneCard.Size = UDim2.new(1, -4, 0, 48)
+AutoOneCard.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+Instance.new("UICorner", AutoOneCard).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", AutoOneCard).Color = Color3.fromRGB(45, 45, 55)
+
+local AutoOneTitle = Instance.new("TextLabel", AutoOneCard)
+AutoOneTitle.Size = UDim2.new(1, -130, 1, 0)
+AutoOneTitle.Position = UDim2.new(0, 14, 0, 0)
+AutoOneTitle.BackgroundTransparency = 1
+AutoOneTitle.Text = "Auto 1"
+AutoOneTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+AutoOneTitle.Font = Enum.Font.GothamBold
+AutoOneTitle.TextSize = 14
+AutoOneTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local AutoOneToggle = Instance.new("TextButton", AutoOneCard)
+AutoOneToggle.Size = UDim2.new(0, 105, 0, 30)
+AutoOneToggle.Position = UDim2.new(1, -117, 0.5, -15)
+AutoOneToggle.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
+AutoOneToggle.Text = "Выкл"
+AutoOneToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+AutoOneToggle.Font = Enum.Font.GothamBold
+AutoOneToggle.TextSize = 12
+Instance.new("UICorner", AutoOneToggle).CornerRadius = UDim.new(0, 6)
+
+local spamOneEnabled = false
+local spamOneConnection = nil
+
+AutoOneToggle.MouseButton1Click:Connect(function()
+    spamOneEnabled = not spamOneEnabled
+
+    if spamOneEnabled then
+        AutoOneToggle.Text = "Вкл"
+        AutoOneTitle.TextColor3 = Color3.fromRGB(235, 55, 55)
+        TweenService:Create(AutoOneToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+
+        spamOneConnection = RunService.Heartbeat:Connect(function()
+            if not spamOneEnabled then return end
+            VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game)
+            task.wait(0.03)
+            VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
+        end)
+    else
+        AutoOneToggle.Text = "Выкл"
+        AutoOneTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+        TweenService:Create(AutoOneToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play()
+
+        if spamOneConnection then
+            spamOneConnection:Disconnect()
+            spamOneConnection = nil
+        end
+    end
+end)
+-- [БЛОК 16] Вкладка Settings — Подсказка о клавише Right Alt
+local SettingsCard = Instance.new("Frame", pages["Settings"])
+SettingsCard.Size = UDim2.new(1, -4, 0, 56)
+SettingsCard.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+Instance.new("UICorner", SettingsCard).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", SettingsCard).Color = Color3.fromRGB(45, 45, 55)
+
+local SettingsInfoText = Instance.new("TextLabel", SettingsCard)
+SettingsInfoText.Size = UDim2.new(1, -24, 1, -12)
+SettingsInfoText.Position = UDim2.new(0, 12, 0, 6)
+SettingsInfoText.BackgroundTransparency = 1
+SettingsInfoText.Text = "Right Alt — отвечает за сворачивание и разворачивание скрипта"
+SettingsInfoText.TextColor3 = Color3.fromRGB(235, 45, 45)
+SettingsInfoText.Font = Enum.Font.GothamBold
+SettingsInfoText.TextSize = 13
+SettingsInfoText.TextWrapped = true
+SettingsInfoText.TextXAlignment = Enum.TextXAlignment.Left
+SettingsInfoText.TextYAlignment = Enum.TextYAlignment.Center
