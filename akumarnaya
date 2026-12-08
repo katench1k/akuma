@@ -460,7 +460,7 @@ HitsToggle.MouseButton1Click:Connect(function()
         TweenService:Create(HitsToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play()
     end
 end)
--- [БЛОК 8] Вкладка Main — LowMs
+-- [БЛОК 8] Вкладка Main — LowMs (Часть 1/2)
 local PingCard = Instance.new("Frame", pages["Main"])
 PingCard.Size = UDim2.new(1, -4, 0, 86)
 PingCard.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
@@ -510,13 +510,29 @@ Instance.new("UICorner", PingBox).CornerRadius = UDim.new(0, 5)
 Instance.new("UIStroke", PingBox).Color = Color3.fromRGB(60, 60, 70)
 
 local GREEN_HEX = "#55FF55"
-local GREEN_COLOR, PING_WHITE_COLOR = Color3.fromHex(GREEN_HEX), Color3.fromHex("#FFFFFF")
+local YELLOW_HEX = "#FFFF55"
+local RED_HEX = "#FF5555"
+
+local GREEN_COLOR = Color3.fromHex(GREEN_HEX)
+local YELLOW_COLOR = Color3.fromHex(YELLOW_HEX)
+local RED_COLOR = Color3.fromHex(RED_HEX)
+local PING_WHITE_COLOR = Color3.fromHex("#FFFFFF")
 local playerGui = LocalPlayer:WaitForChild("PlayerGui")
 
 local lowMsEnabled = false
 local targetPing = 50
 local trackedLabels, trackedBars, pingConns = {}, {}, {}
 local cachedStatsGui, pingThread = nil, nil
+
+local function getPingColors()
+    if targetPing > 300 then
+        return RED_HEX, RED_COLOR
+    elseif targetPing >= 100 then
+        return YELLOW_HEX, YELLOW_COLOR
+    else
+        return GREEN_HEX, GREEN_COLOR
+    end
+end
 
 PingBox.FocusLost:Connect(function()
     local val = tonumber(PingBox.Text)
@@ -527,7 +543,7 @@ PingBox.FocusLost:Connect(function()
         PingBox.Text = ""
     end
 end)
-
+-- [БЛОК 8] Вкладка Main — LowMs (Часть 2/2)
 local function getPerformanceStats()
     if cachedStatsGui and cachedStatsGui.Parent then return cachedStatsGui end
     local roots = { CoreGui }
@@ -558,9 +574,10 @@ end
 local function updateLabel(lbl, data)
     if not lowMsEnabled or not lbl or not lbl.Parent then return end
     local netCur = math.max(1, targetPing - 30)
+    local activeHex = getPingColors()
     data.lock = true
     if data.role == "server" then
-        local txt = string.format('%s<font color="%s">%d%s</font>', data.prefix, GREEN_HEX, targetPing, data.suffix)
+        local txt = string.format('%s<font color="%s">%d%s</font>', data.prefix, activeHex, targetPing, data.suffix)
         if lbl.Text ~= txt then lbl.Text = txt end
     else
         local v = (data.role == "target" and 50) or (data.role == "average" and (netCur + 5)) or netCur
@@ -587,8 +604,9 @@ end
 
 local function styleBar(obj, data)
     if not lowMsEnabled or not obj or not obj.Parent then return end
+    local _, activeColor = getPingColors()
     data.lock = true
-    if obj:IsA("Frame") then obj.BackgroundColor3 = GREEN_COLOR else obj.ImageColor3 = GREEN_COLOR end
+    if obj:IsA("Frame") then obj.BackgroundColor3 = activeColor else obj.ImageColor3 = activeColor end
     if data.mode == "top" then
         obj.Size, obj.Position = UDim2.new(obj.Size.X.Scale, obj.Size.X.Offset, 0.12, 0), UDim2.new(obj.Position.X.Scale, obj.Position.X.Offset, 0.88, 0)
     elseif data.mode == "bar" then
