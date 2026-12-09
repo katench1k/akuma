@@ -1786,7 +1786,7 @@ AutoOneToggle.MouseButton1Click:Connect(function()
         end
     end
 end)
--- [БЛОК 16] Вкладка Settings — Подсказка о клавише Right Alt
+-- [БЛОК 16] Вкладка Settings — Подсказка о Right Alt и кнопка Show FPS
 local SettingsCard = Instance.new("Frame", pages["Settings"])
 SettingsCard.Size = UDim2.new(1, -4, 0, 56)
 SettingsCard.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
@@ -1804,3 +1804,108 @@ SettingsInfoText.TextSize = 13
 SettingsInfoText.TextWrapped = true
 SettingsInfoText.TextXAlignment = Enum.TextXAlignment.Left
 SettingsInfoText.TextYAlignment = Enum.TextYAlignment.Center
+
+-- Карточка Show FPS
+local FpsCard = Instance.new("Frame", pages["Settings"])
+FpsCard.Size = UDim2.new(1, -4, 0, 48)
+FpsCard.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+Instance.new("UICorner", FpsCard).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", FpsCard).Color = Color3.fromRGB(45, 45, 55)
+
+local FpsTitle = Instance.new("TextLabel", FpsCard)
+FpsTitle.Size = UDim2.new(1, -130, 1, 0)
+FpsTitle.Position = UDim2.new(0, 14, 0, 0)
+FpsTitle.BackgroundTransparency = 1
+FpsTitle.Text = "Show fps"
+FpsTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+FpsTitle.Font = Enum.Font.GothamBold
+FpsTitle.TextSize = 14
+FpsTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local FpsToggle = Instance.new("TextButton", FpsCard)
+FpsToggle.Size = UDim2.new(0, 105, 0, 30)
+FpsToggle.Position = UDim2.new(1, -117, 0.5, -15)
+FpsToggle.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
+FpsToggle.Text = "Выкл"
+FpsToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+FpsToggle.Font = Enum.Font.GothamBold
+FpsToggle.TextSize = 12
+Instance.new("UICorner", FpsToggle).CornerRadius = UDim.new(0, 6)
+
+-- Плашка отображения FPS на экране
+local FpsDisplay = Instance.new("Frame", ScreenGui)
+FpsDisplay.Name = "KatenFpsCounter"
+FpsDisplay.Size = UDim2.new(0, 105, 0, 30)
+FpsDisplay.Position = UDim2.new(0, 16, 0, 16)
+FpsDisplay.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+FpsDisplay.BorderSizePixel = 0
+FpsDisplay.Active = true
+FpsDisplay.Draggable = true
+FpsDisplay.Visible = false
+Instance.new("UICorner", FpsDisplay).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", FpsDisplay).Color = Color3.fromRGB(45, 45, 55)
+
+local FpsCounterLabel = Instance.new("TextLabel", FpsDisplay)
+FpsCounterLabel.Size = UDim2.new(1, 0, 1, 0)
+FpsCounterLabel.BackgroundTransparency = 1
+FpsCounterLabel.Text = "FPS: 60"
+FpsCounterLabel.TextColor3 = Color3.fromRGB(85, 255, 85)
+FpsCounterLabel.Font = Enum.Font.GothamBold
+FpsCounterLabel.TextSize = 13
+
+local showFpsEnabled = false
+local fpsRenderConn = nil
+local frameCount = 0
+local lastFpsUpdate = os.clock()
+
+local function stopShowFps()
+    showFpsEnabled = false
+    FpsDisplay.Visible = false
+    if fpsRenderConn then
+        fpsRenderConn:Disconnect()
+        fpsRenderConn = nil
+    end
+end
+
+local function startShowFps()
+    stopShowFps()
+    showFpsEnabled = true
+    frameCount = 0
+    lastFpsUpdate = os.clock()
+    FpsDisplay.Visible = true
+
+    fpsRenderConn = RunService.RenderStepped:Connect(function()
+        if not showFpsEnabled then return end
+        frameCount += 1
+        local now = os.clock()
+        if now - lastFpsUpdate >= 0.25 then
+            local currentFps = math.floor(frameCount / (now - lastFpsUpdate) + 0.5)
+            FpsCounterLabel.Text = "FPS: " .. tostring(currentFps)
+
+            if currentFps >= 55 then
+                FpsCounterLabel.TextColor3 = Color3.fromRGB(85, 255, 85)
+            elseif currentFps >= 30 then
+                FpsCounterLabel.TextColor3 = Color3.fromRGB(255, 255, 85)
+            else
+                FpsCounterLabel.TextColor3 = Color3.fromRGB(255, 85, 85)
+            end
+
+            frameCount = 0
+            lastFpsUpdate = now
+        end
+    end)
+end
+
+FpsToggle.MouseButton1Click:Connect(function()
+    if not showFpsEnabled then
+        startShowFps()
+        FpsToggle.Text = "Вкл"
+        FpsTitle.TextColor3 = Color3.fromRGB(235, 55, 55)
+        TweenService:Create(FpsToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+    else
+        stopShowFps()
+        FpsToggle.Text = "Выкл"
+        FpsTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+        TweenService:Create(FpsToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play()
+    end
+end)
