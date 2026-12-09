@@ -15,6 +15,13 @@ local VirtualInputManager = game:GetService("VirtualInputManager")
 local VirtualUser = game:GetService("VirtualUser")
 
 local LocalPlayer = Players.LocalPlayer
+_G.KatenBindSignals = {}
+local function bindableClick(btn, func)
+    local sig = Instance.new("BindableEvent")
+    sig.Event:Connect(func)
+    _G.KatenBindSignals[btn] = sig
+    btn.MouseButton1Click:Connect(func)
+end
 
 -- [БЛОК 2] Таблица FastFlags (основная)
 _G.KatenFlags = {
@@ -2892,7 +2899,8 @@ end)
 -- =====================================================================
 -- =====================================================================
 -- =====================================================================
--- [БЛОК 17] Вкладка Bind — Горячие клавиши (Прямой режим для Solara)
+-- =====================================================================
+-- [БЛОК 17] Вкладка Bind (Часть 1/2 — Прямые функции для Solara)
 -- =====================================================================
 local BindHint = Instance.new("Frame", pages["Bind"])
 BindHint.Size = UDim2.new(1, -4, 0, 42)
@@ -2914,92 +2922,105 @@ BindHintLabel.TextXAlignment = Enum.TextXAlignment.Left
 local bindRegistry = {}
 local waitingBindData = nil
 
--- Прямая привязка всех переключателей из всех вкладок
-local directToggles = {
-    ["Nameless"] = ActivateBtn,
-    ["FastHits"] = HitsToggle,
-    ["LowMs"] = PingToggle,
-    ["Anti-Input-Lag V1"] = V1Toggle,
-    ["Anti-Input-Lag V2"] = V2Toggle,
-    ["NoStun"] = NoStunToggle,
-    ["Hitbox"] = HitboxToggle,
-    ["Fly"] = FlyToggle,
-    ["Noclip"] = NoclipToggle,
-    ["Loopbring"] = BringToggle,
-    ["Auto duel"] = AutoDuelToggle,
-    ["Auto 1"] = AutoOneToggle,
-    ["Show fps"] = FpsToggle,
-    ["ESP"] = EspToggle,
-    ["???"] = MysteryToggle
+local directFunctions = {
+    ["Nameless"] = function()
+        if isApplied then return end
+        isApplied = true
+        local applyFlag = setfflag or (syn and syn.setfflag)
+        if applyFlag and _G.KatenFlags then
+            for flag, value in pairs(_G.KatenFlags) do pcall(function() applyFlag(flag, tostring(value)) end) end
+        end
+        pcall(function()
+            if setfpscap then setfpscap(999) end
+            Lighting.GlobalShadows, Lighting.FogEnd = false, 9e9
+            settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+            for _, obj in ipairs(Workspace:GetDescendants()) do
+                if obj:IsA("BasePart") then obj.Material, obj.Reflectance = Enum.Material.Plastic, 0
+                elseif obj:IsA("Decal") or obj:IsA("Texture") then obj.Transparency = 1
+                elseif obj:IsA("ParticleEmitter") or obj:IsA("Trail") then obj.Enabled = false end
+            end
+        end)
+        ActivateBtn.Text = "Активировано"
+        NamelessTitle.TextColor3 = Color3.fromRGB(235, 55, 55)
+        TweenService:Create(ActivateBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+    end,
+    ["FastHits"] = function()
+        fastHitsEnabled = not fastHitsEnabled
+        if fastHitsEnabled then startFastHits(); HitsToggle.Text = "Вкл"; HitsTitle.TextColor3 = Color3.fromRGB(235, 55, 55); TweenService:Create(HitsToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+        else stopFastHits(); HitsToggle.Text = "Выкл"; HitsTitle.TextColor3 = Color3.fromRGB(235, 235, 240); TweenService:Create(HitsToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play() end
+    end,
+    ["LowMs"] = function()
+        if not lowMsEnabled then startLowMs(); PingToggle.Text = "Вкл"; PingTitle.TextColor3 = Color3.fromRGB(235, 55, 55); TweenService:Create(PingToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+        else stopLowMs(); PingToggle.Text = "Выкл"; PingTitle.TextColor3 = Color3.fromRGB(235, 235, 240); TweenService:Create(PingToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play() end
+    end,
+    ["Anti-Input-Lag V1"] = function()
+        v1Enabled = not v1Enabled
+        if v1Enabled then startAntiLagV1(); V1Toggle.Text = "Вкл"; V1Title.TextColor3 = Color3.fromRGB(235, 55, 55); TweenService:Create(V1Toggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+        else stopAntiLagV1(); V1Toggle.Text = "Выкл"; V1Title.TextColor3 = Color3.fromRGB(235, 235, 240); TweenService:Create(V1Toggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play() end
+    end,
+    ["Anti-Input-Lag V2"] = function()
+        v2Enabled = not v2Enabled
+        if v2Enabled then startAntiLagV2(); V2Toggle.Text = "Вкл"; V2Title.TextColor3 = Color3.fromRGB(235, 55, 55); TweenService:Create(V2Toggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+        else stopAntiLagV2(); V2Toggle.Text = "Выкл"; V2Title.TextColor3 = Color3.fromRGB(235, 235, 240); TweenService:Create(V2Toggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play() end
+    end,
+    ["NoStun"] = function()
+        if not noStunEnabled then startNoStun(); NoStunToggle.Text = "Вкл"; NoStunTitle.TextColor3 = Color3.fromRGB(235, 55, 55); TweenService:Create(NoStunToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+        else stopNoStun(); NoStunToggle.Text = "Выкл"; NoStunTitle.TextColor3 = Color3.fromRGB(235, 235, 240); TweenService:Create(NoStunToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play() end
+    end,
+    ["Hitbox"] = function()
+        if not _G.Disabled then startHitbox(); HitboxToggle.Text = "Вкл"; HitboxTitle.TextColor3 = Color3.fromRGB(235, 55, 55); TweenService:Create(HitboxToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+        else stopHitbox(); HitboxToggle.Text = "Выкл"; HitboxTitle.TextColor3 = Color3.fromRGB(235, 235, 240); TweenService:Create(HitboxToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play() end
+    end,
+    ["Fly"] = function()
+        if not flyEnabled then startFly(); FlyToggle.Text = "Вкл"; FlyTitle.TextColor3 = Color3.fromRGB(235, 55, 55); TweenService:Create(FlyToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+        else stopFly(); FlyToggle.Text = "Выкл"; FlyTitle.TextColor3 = Color3.fromRGB(235, 235, 240); TweenService:Create(FlyToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play() end
+    end,
+    ["Noclip"] = function()
+        if not noclipEnabled then startNoclip(); NoclipToggle.Text = "Вкл"; NoclipTitle.TextColor3 = Color3.fromRGB(235, 55, 55); TweenService:Create(NoclipToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+        else stopNoclip(); NoclipToggle.Text = "Выкл"; NoclipTitle.TextColor3 = Color3.fromRGB(235, 235, 240); TweenService:Create(NoclipToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play() end
+    end,
+    ["Loopbring"] = function()
+        if not loopBringEnabled then startLoopBring(); BringToggle.Text = "Вкл"; BringTitle.TextColor3 = Color3.fromRGB(235, 55, 55); TweenService:Create(BringToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+        else stopLoopBring(); BringToggle.Text = "Выкл"; BringTitle.TextColor3 = Color3.fromRGB(235, 235, 240); TweenService:Create(BringToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play() end
+    end,
+    ["Auto duel"] = function()
+        duelRunning = not duelRunning
+        if duelRunning then AutoDuelToggle.Text = "Вкл"; AutoDuelTitle.TextColor3 = Color3.fromRGB(235, 55, 55); AutoDuelStatus.Text = "Status: Starting..."; TweenService:Create(AutoDuelToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play(); task.spawn(duelFarmLoop)
+        else AutoDuelToggle.Text = "Выкл"; AutoDuelTitle.TextColor3 = Color3.fromRGB(235, 235, 240); stopDuelE(); AutoDuelStatus.Text = "Status: OFF"; TweenService:Create(AutoDuelToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play() end
+    end,
+    ["Auto 1"] = function()
+        spamOneEnabled = not spamOneEnabled
+        if spamOneEnabled then
+            AutoOneToggle.Text = "Вкл"; AutoOneTitle.TextColor3 = Color3.fromRGB(235, 55, 55); TweenService:Create(AutoOneToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+            spamOneConnection = RunService.Heartbeat:Connect(function()
+                if not spamOneEnabled then return end
+                VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.One, false, game); task.wait(0.03); VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.One, false, game)
+            end)
+        else
+            AutoOneToggle.Text = "Выкл"; AutoOneTitle.TextColor3 = Color3.fromRGB(235, 235, 240); TweenService:Create(AutoOneToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play()
+            if spamOneConnection then spamOneConnection:Disconnect(); spamOneConnection = nil end
+        end
+    end,
+    ["Show fps"] = function()
+        if not showFpsEnabled then startShowFps(); FpsToggle.Text = "Вкл"; FpsTitle.TextColor3 = Color3.fromRGB(235, 55, 55); TweenService:Create(FpsToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+        else stopShowFps(); FpsToggle.Text = "Выкл"; FpsTitle.TextColor3 = Color3.fromRGB(235, 235, 240); TweenService:Create(FpsToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play() end
+    end,
+    ["ESP"] = function()
+        if not espEnabled then startEsp(); EspToggle.Text = "Вкл"; EspTitle.TextColor3 = Color3.fromRGB(235, 55, 55); TweenService:Create(EspToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+        else stopEsp(); EspToggle.Text = "Выкл"; EspTitle.TextColor3 = Color3.fromRGB(235, 235, 240); TweenService:Create(EspToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play() end
+    end,
+    ["???"] = function()
+        if not dashSystemEnabled then startMysteryDash(); MysteryToggle.Text = "Вкл"; MysteryTitle.TextColor3 = Color3.fromRGB(235, 55, 55); TweenService:Create(MysteryToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+        else stopMysteryDash(); MysteryToggle.Text = "Выкл"; MysteryTitle.TextColor3 = Color3.fromRGB(235, 235, 240); TweenService:Create(MysteryToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play() end
+    end
 }
-
--- Для кнопок внутри блока do...end (Infinity Ultimate и Infinite HP) находим их напрямую
-for _, card in ipairs(pages["Game"]:GetChildren()) do
-    if card:IsA("Frame") then
-        local titleLbl, toggleBtn = nil, nil
-        for _, child in ipairs(card:GetChildren()) do
-            if child:IsA("TextLabel") then titleLbl = child
-            elseif child:IsA("TextButton") then toggleBtn = child end
-        end
-        if titleLbl and toggleBtn then
-            directToggles[titleLbl.Text] = toggleBtn
-        end
-    end
-end
-
--- Функция прямого запуска клика в Solara
-local function fireSolaraButton(btn)
-    if not btn then return end
-    -- В Solara работает эмуляция через GuiService / VirtualInputManager при видимом элементе
-    local oldMainVis = MainFrame.Visible
-    local page = btn.Parent and btn.Parent.Parent
-    local oldPageVis = page and page:IsA("ScrollingFrame") and page.Visible
-
-    MainFrame.Visible = true
-    if page and page:IsA("ScrollingFrame") then
-        page.Visible = true
-    end
-
-    -- Прокручиваем страницу так, чтобы кнопка точно была в зоне видимости
-    if page and page:IsA("ScrollingFrame") then
-        page.CanvasPosition = Vector2.new(0, math.max(0, btn.Parent.AbsolutePosition.Y - page.AbsolutePosition.Y + page.CanvasPosition.Y))
-    end
-
-    task.wait(0.02)
-    local pos = btn.AbsolutePosition
-    local size = btn.AbsoluteSize
-    local x = pos.X + (size.X / 2)
-    local y = pos.Y + (size.Y / 2) + 36
-
-    VirtualInputManager:SendMouseButtonEvent(x, y, 0, true, game, 1)
-    task.wait(0.02)
-    VirtualInputManager:SendMouseButtonEvent(x, y, 0, false, game, 1)
-    task.wait(0.02)
-
-    if page and page:IsA("ScrollingFrame") then
-        page.Visible = oldPageVis
-    end
-    MainFrame.Visible = oldMainVis
-end
-
+-- =====================================================================
+-- [БЛОК 17] Вкладка Bind (Часть 2/2 — Кнопки биндов и перехват клавиш)
+-- =====================================================================
 local bindableFeatures = {
-    "Nameless",
-    "FastHits",
-    "LowMs",
-    "Infinity Ultimate",
-    "Infinite HP",
-    "Anti-Input-Lag V1",
-    "Anti-Input-Lag V2",
-    "NoStun",
-    "Hitbox",
-    "Fly",
-    "Noclip",
-    "Loopbring",
-    "Auto duel",
-    "Auto 1",
-    "Show fps",
-    "ESP",
-    "???"
+    "Nameless", "FastHits", "LowMs", "Anti-Input-Lag V1", "Anti-Input-Lag V2",
+    "NoStun", "Hitbox", "Fly", "Noclip", "Loopbring", "Auto duel", "Auto 1",
+    "Show fps", "ESP", "???"
 }
 
 for _, featName in ipairs(bindableFeatures) do
@@ -3066,9 +3087,9 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
 
     for _, entry in ipairs(bindRegistry) do
         if entry.Key and input.KeyCode == entry.Key then
-            local targetBtn = directToggles[entry.Name]
-            if targetBtn then
-                task.spawn(fireSolaraButton, targetBtn)
+            local action = directFunctions[entry.Name]
+            if action then
+                task.spawn(action)
             end
         end
     end
