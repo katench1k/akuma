@@ -2891,7 +2891,8 @@ MysteryToggle.MouseButton1Click:Connect(function()
 end)
 -- =====================================================================
 -- =====================================================================
--- [БЛОК 17] Вкладка Bind — Горячие клавиши (работает во всех инжекторах)
+-- =====================================================================
+-- [БЛОК 17] Вкладка Bind — Горячие клавиши (Прямой режим для Solara)
 -- =====================================================================
 local BindHint = Instance.new("Frame", pages["Bind"])
 BindHint.Size = UDim2.new(1, -4, 0, 42)
@@ -2913,56 +2914,72 @@ BindHintLabel.TextXAlignment = Enum.TextXAlignment.Left
 local bindRegistry = {}
 local waitingBindData = nil
 
--- Поиск кнопки и эмуляция нажатия без getconnections
-local function triggerFeatureButton(featureName)
-    for _, page in pairs(pages) do
-        for _, card in ipairs(page:GetChildren()) do
-            if card:IsA("Frame") then
-                local hasTitle = false
-                local targetBtn = nil
-                for _, item in ipairs(card:GetChildren()) do
-                    if item:IsA("TextLabel") and item.Text == featureName then
-                        hasTitle = true
-                    elseif item:IsA("TextButton") and (item.Text == "Вкл" or item.Text == "Выкл" or item.Text == "Включить" or item.Text == "Активировано") then
-                        targetBtn = item
-                    end
-                end
-                if hasTitle and targetBtn then
-                    -- Способ 1: firesignal (если поддерживается)
-                    if typeof(firesignal) == "function" then
-                        pcall(function() firesignal(targetBtn.MouseButton1Click) end)
-                        pcall(function() firesignal(targetBtn.Activated) end)
-                        return
-                    end
-                    -- Способ 2: getconnections (если поддерживается)
-                    if typeof(getconnections) == "function" then
-                        local conns = getconnections(targetBtn.MouseButton1Click)
-                        if #conns > 0 then
-                            for _, c in ipairs(conns) do pcall(function() c:Fire() end) end
-                            return
-                        end
-                    end
-                    -- Способ 3: Универсальный виртуальный клик по координатам кнопки
-                    local oldVis = MainFrame.Visible
-                    local oldPage = targetBtn.Parent.Visible
-                    MainFrame.Visible = true
-                    targetBtn.Parent.Visible = true
-                    task.wait()
-                    local absPos = targetBtn.AbsolutePosition
-                    local absSize = targetBtn.AbsoluteSize
-                    local cx = absPos.X + absSize.X / 2
-                    local cy = absPos.Y + absSize.Y / 2 + 36
-                    VirtualInputManager:SendMouseButtonEvent(cx, cy, 0, true, game, 1)
-                    task.wait(0.01)
-                    VirtualInputManager:SendMouseButtonEvent(cx, cy, 0, false, game, 1)
-                    task.wait()
-                    targetBtn.Parent.Visible = oldPage
-                    MainFrame.Visible = oldVis
-                    return
-                end
-            end
+-- Прямая привязка всех переключателей из всех вкладок
+local directToggles = {
+    ["Nameless"] = ActivateBtn,
+    ["FastHits"] = HitsToggle,
+    ["LowMs"] = PingToggle,
+    ["Anti-Input-Lag V1"] = V1Toggle,
+    ["Anti-Input-Lag V2"] = V2Toggle,
+    ["NoStun"] = NoStunToggle,
+    ["Hitbox"] = HitboxToggle,
+    ["Fly"] = FlyToggle,
+    ["Noclip"] = NoclipToggle,
+    ["Loopbring"] = BringToggle,
+    ["Auto duel"] = AutoDuelToggle,
+    ["Auto 1"] = AutoOneToggle,
+    ["Show fps"] = FpsToggle,
+    ["ESP"] = EspToggle,
+    ["???"] = MysteryToggle
+}
+
+-- Для кнопок внутри блока do...end (Infinity Ultimate и Infinite HP) находим их напрямую
+for _, card in ipairs(pages["Game"]:GetChildren()) do
+    if card:IsA("Frame") then
+        local titleLbl, toggleBtn = nil, nil
+        for _, child in ipairs(card:GetChildren()) do
+            if child:IsA("TextLabel") then titleLbl = child
+            elseif child:IsA("TextButton") then toggleBtn = child end
+        end
+        if titleLbl and toggleBtn then
+            directToggles[titleLbl.Text] = toggleBtn
         end
     end
+end
+
+-- Функция прямого запуска клика в Solara
+local function fireSolaraButton(btn)
+    if not btn then return end
+    -- В Solara работает эмуляция через GuiService / VirtualInputManager при видимом элементе
+    local oldMainVis = MainFrame.Visible
+    local page = btn.Parent and btn.Parent.Parent
+    local oldPageVis = page and page:IsA("ScrollingFrame") and page.Visible
+
+    MainFrame.Visible = true
+    if page and page:IsA("ScrollingFrame") then
+        page.Visible = true
+    end
+
+    -- Прокручиваем страницу так, чтобы кнопка точно была в зоне видимости
+    if page and page:IsA("ScrollingFrame") then
+        page.CanvasPosition = Vector2.new(0, math.max(0, btn.Parent.AbsolutePosition.Y - page.AbsolutePosition.Y + page.CanvasPosition.Y))
+    end
+
+    task.wait(0.02)
+    local pos = btn.AbsolutePosition
+    local size = btn.AbsoluteSize
+    local x = pos.X + (size.X / 2)
+    local y = pos.Y + (size.Y / 2) + 36
+
+    VirtualInputManager:SendMouseButtonEvent(x, y, 0, true, game, 1)
+    task.wait(0.02)
+    VirtualInputManager:SendMouseButtonEvent(x, y, 0, false, game, 1)
+    task.wait(0.02)
+
+    if page and page:IsA("ScrollingFrame") then
+        page.Visible = oldPageVis
+    end
+    MainFrame.Visible = oldMainVis
 end
 
 local bindableFeatures = {
@@ -3049,7 +3066,10 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
 
     for _, entry in ipairs(bindRegistry) do
         if entry.Key and input.KeyCode == entry.Key then
-            task.spawn(triggerFeatureButton, entry.Name)
+            local targetBtn = directToggles[entry.Name]
+            if targetBtn then
+                task.spawn(fireSolaraButton, targetBtn)
+            end
         end
     end
 end)
