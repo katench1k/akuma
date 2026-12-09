@@ -139,16 +139,25 @@ CloseBtn.MouseButton1Click:Connect(function()
     toggleMenuConn:Disconnect()
     ScreenGui:Destroy()
 end)
--- [БЛОК 5] Боковая панель и система вкладок
-local Sidebar = Instance.new("Frame", MainFrame)
+-- [БЛОК 5] Боковая панель с прокруткой и система вкладок
+local Sidebar = Instance.new("ScrollingFrame", MainFrame)
 Sidebar.Name = "Sidebar"
 Sidebar.Size = UDim2.new(0, 145, 1, -38)
 Sidebar.Position = UDim2.new(0, 0, 0, 38)
 Sidebar.BackgroundColor3 = Color3.fromRGB(15, 15, 18)
 Sidebar.BorderSizePixel = 0
+Sidebar.ScrollBarThickness = 2
+Sidebar.ScrollBarImageColor3 = Color3.fromRGB(80, 80, 95)
+Sidebar.CanvasSize = UDim2.new(0, 0, 0, 0)
+Sidebar.AutomaticCanvasSize = Enum.AutomaticSize.Y
+Sidebar.ClipsDescendants = true
+
 Instance.new("UIListLayout", Sidebar).Padding = UDim.new(0, 5)
 local pad = Instance.new("UIPadding", Sidebar)
-pad.PaddingTop, pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 10), UDim.new(0, 8), UDim.new(0, 8)
+pad.PaddingTop = UDim.new(0, 10)
+pad.PaddingBottom = UDim.new(0, 10)
+pad.PaddingLeft = UDim.new(0, 8)
+pad.PaddingRight = UDim.new(0, 8)
 
 local Content = Instance.new("Frame", MainFrame)
 Content.Name = "ContentArea"
@@ -191,6 +200,7 @@ local function AddTab(name, active)
     Page.BackgroundTransparency = 1
     Page.BorderSizePixel = 0
     Page.ScrollBarThickness = 2
+    Page.CanvasSize = UDim2.new(0, 0, 0, 0)
     Page.AutomaticCanvasSize = Enum.AutomaticSize.Y
     Page.Visible = active
     Instance.new("UIListLayout", Page).Padding = UDim.new(0, 8)
@@ -217,6 +227,7 @@ AddTab("Farm", false)
 AddTab("Settings", false)
 
 local pages = _G.KatenUI.Pages
+
 -- [БЛОК 6] Вкладка Home и вкладка FastFlag
 local InfoCard = Instance.new("Frame", pages["Home"])
 InfoCard.Size = UDim2.new(1, -4, 0, 130)
