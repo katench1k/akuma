@@ -81,7 +81,9 @@ local moreFlags = {
 }
 for k, v in pairs(moreFlags) do _G.KatenFlags[k] = v end
 
--- [БЛОК 4] Создание главного окна GUI (KatenArchangelMenu)
+-- =====================================================================
+-- [БЛОК 4] Создание главного окна GUI и плавная анимация (UIScale)
+-- =====================================================================
 local parentGui = pcall(function() return CoreGui.Name end) and CoreGui or LocalPlayer:WaitForChild("PlayerGui")
 if parentGui:FindFirstChild("KatenArchangelMenu") then parentGui.KatenArchangelMenu:Destroy() end
 
@@ -125,7 +127,6 @@ MinBtn.Text = "-"
 MinBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
 MinBtn.Font = Enum.Font.GothamBold
 MinBtn.TextSize = 18
-MinBtn.MouseButton1Click:Connect(function() MainFrame.Visible = false end)
 
 local CloseBtn = Instance.new("TextButton", TopBar)
 CloseBtn.Size = UDim2.new(0, 38, 0, 38)
@@ -136,9 +137,42 @@ CloseBtn.TextColor3 = Color3.fromRGB(220, 60, 60)
 CloseBtn.Font = Enum.Font.GothamBold
 CloseBtn.TextSize = 14
 
+local MenuScale = Instance.new("UIScale", MainFrame)
+MenuScale.Scale = 1
+local isMenuOpen = true
+local isMenuAnimating = false
+
+local function setMenuState(state)
+    if isMenuAnimating or isMenuOpen == state then return end
+    isMenuAnimating = true
+    isMenuOpen = state
+
+    if state then
+        MainFrame.Visible = true
+        MenuScale.Scale = 0.85
+        local tw = TweenService:Create(MenuScale, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Scale = 1})
+        tw:Play()
+        tw.Completed:Connect(function()
+            isMenuAnimating = false
+        end)
+    else
+        local tw = TweenService:Create(MenuScale, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {Scale = 0.85})
+        tw:Play()
+        tw.Completed:Connect(function()
+            MainFrame.Visible = false
+            MenuScale.Scale = 1
+            isMenuAnimating = false
+        end)
+    end
+end
+
+MinBtn.MouseButton1Click:Connect(function()
+    setMenuState(false)
+end)
+
 local toggleMenuConn = UserInputService.InputBegan:Connect(function(inp, gp)
     if not gp and inp.KeyCode == Enum.KeyCode.RightAlt then
-        MainFrame.Visible = not MainFrame.Visible
+        setMenuState(not isMenuOpen)
     end
 end)
 
@@ -146,6 +180,8 @@ CloseBtn.MouseButton1Click:Connect(function()
     toggleMenuConn:Disconnect()
     ScreenGui:Destroy()
 end)
+
+-- =====================================================================
 -- =====================================================================
 -- [БЛОК 5] Боковая панель с прокруткой и система вкладок
 -- =====================================================================
@@ -234,9 +270,11 @@ AddTab("Input", false)
 AddTab("Player", false)
 AddTab("Farm", false)
 AddTab("Bind", false)
+AddTab("Visual", false)
 AddTab("Settings", false)
 
 local pages = _G.KatenUI.Pages
+
 
 -- [БЛОК 6] Вкладка Home и вкладка FastFlag
 local InfoCard = Instance.new("Frame", pages["Home"])
@@ -2573,6 +2611,484 @@ AutoOneToggle.MouseButton1Click:Connect(function()
         end
     end
 end)
+-- =====================================================================
+-- [БЛОК 15.5] Вкладка Visual (Часть 1/3 — Lines / Tracers)
+-- =====================================================================
+local LinesCard = Instance.new("Frame", pages["Visual"])
+LinesCard.Size = UDim2.new(1, -4, 0, 48)
+LinesCard.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+Instance.new("UICorner", LinesCard).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", LinesCard).Color = Color3.fromRGB(45, 45, 55)
+
+local LinesTitle = Instance.new("TextLabel", LinesCard)
+LinesTitle.Size = UDim2.new(1, -130, 1, 0)
+LinesTitle.Position = UDim2.new(0, 14, 0, 0)
+LinesTitle.BackgroundTransparency = 1
+LinesTitle.Text = "Lines"
+LinesTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+LinesTitle.Font = Enum.Font.GothamBold
+LinesTitle.TextSize = 14
+LinesTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local LinesToggle = Instance.new("TextButton", LinesCard)
+LinesToggle.Size = UDim2.new(0, 105, 0, 30)
+LinesToggle.Position = UDim2.new(1, -117, 0.5, -15)
+LinesToggle.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
+LinesToggle.Text = "Выкл"
+LinesToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+LinesToggle.Font = Enum.Font.GothamBold
+LinesToggle.TextSize = 12
+Instance.new("UICorner", LinesToggle).CornerRadius = UDim.new(0, 6)
+
+local linesEnabled = false
+local linesConn = nil
+local lineFrames = {}
+
+local LinesFolder = Instance.new("Folder", ScreenGui)
+LinesFolder.Name = "KatenLinesContainer"
+
+local function clearAllLines()
+    for _, frame in pairs(lineFrames) do
+        pcall(function() frame:Destroy() end)
+    end
+    lineFrames = {}
+end
+
+local function stopLines()
+    linesEnabled = false
+    if linesConn then
+        linesConn:Disconnect()
+        linesConn = nil
+    end
+    clearAllLines()
+end
+
+local function startLines()
+    stopLines()
+    linesEnabled = true
+
+    linesConn = RunService.RenderStepped:Connect(function()
+        if not linesEnabled then return end
+        local cam = Workspace.CurrentCamera
+        if not cam then return end
+
+        local viewport = cam.ViewportSize
+        local origin = Vector2.new(viewport.X / 2, viewport.Y)
+
+        local activePlrs = {}
+        for _, plr in ipairs(Players:GetPlayers()) do
+            if plr ~= LocalPlayer and plr.Character then
+                local root = plr.Character:FindFirstChild("HumanoidRootPart")
+                local hum = plr.Character:FindFirstChildOfClass("Humanoid")
+                if root and hum and hum.Health > 0 then
+                    local screenPos, onScreen = cam:WorldToViewportPoint(root.Position)
+                    if onScreen and screenPos.Z > 0 then
+                        activePlrs[plr] = true
+                        local line = lineFrames[plr]
+                        if not line then
+                            line = Instance.new("Frame", LinesFolder)
+                            line.BackgroundColor3 = Color3.fromRGB(235, 45, 45)
+                            line.BorderSizePixel = 0
+                            line.AnchorPoint = Vector2.new(0.5, 0.5)
+                            lineFrames[plr] = line
+                        end
+                        local target = Vector2.new(screenPos.X, screenPos.Y)
+                        local dist = (target - origin).Magnitude
+                        local mid = (origin + target) / 2
+                        local angle = math.deg(math.atan2(target.Y - origin.Y, target.X - origin.X))
+
+                        line.Visible = true
+                        line.Position = UDim2.fromOffset(mid.X, mid.Y)
+                        line.Size = UDim2.fromOffset(dist, 1.5)
+                        line.Rotation = angle
+                    end
+                end
+            end
+        end
+
+        for plr, line in pairs(lineFrames) do
+            if not activePlrs[plr] then
+                line:Destroy()
+                lineFrames[plr] = nil
+            end
+        end
+    end)
+end
+
+LinesToggle.MouseButton1Click:Connect(function()
+    if not linesEnabled then
+        startLines()
+        LinesToggle.Text = "Вкл"
+        LinesTitle.TextColor3 = Color3.fromRGB(235, 55, 55)
+        TweenService:Create(LinesToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+    else
+        stopLines()
+        LinesToggle.Text = "Выкл"
+        LinesTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+        TweenService:Create(LinesToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play()
+    end
+end)
+-- =====================================================================
+-- [БЛОК 15.5] Вкладка Visual (Часть 2/3 — Player info / Target HUD)
+-- =====================================================================
+local TargetHudCard = Instance.new("Frame", pages["Visual"])
+TargetHudCard.Size = UDim2.new(1, -4, 0, 145)
+TargetHudCard.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+Instance.new("UICorner", TargetHudCard).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", TargetHudCard).Color = Color3.fromRGB(45, 45, 55)
+
+local TargetHudTitle = Instance.new("TextLabel", TargetHudCard)
+TargetHudTitle.Size = UDim2.new(1, -130, 0, 42)
+TargetHudTitle.Position = UDim2.new(0, 14, 0, 0)
+TargetHudTitle.BackgroundTransparency = 1
+TargetHudTitle.Text = "Player info"
+TargetHudTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+TargetHudTitle.Font = Enum.Font.GothamBold
+TargetHudTitle.TextSize = 14
+TargetHudTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local TargetHudToggle = Instance.new("TextButton", TargetHudCard)
+TargetHudToggle.Size = UDim2.new(0, 105, 0, 28)
+TargetHudToggle.Position = UDim2.new(1, -117, 0, 7)
+TargetHudToggle.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
+TargetHudToggle.Text = "Выкл"
+TargetHudToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+TargetHudToggle.Font = Enum.Font.GothamBold
+TargetHudToggle.TextSize = 12
+Instance.new("UICorner", TargetHudToggle).CornerRadius = UDim.new(0, 6)
+
+local TargetListScroll = Instance.new("ScrollingFrame", TargetHudCard)
+TargetListScroll.Size = UDim2.new(1, -24, 0, 92)
+TargetListScroll.Position = UDim2.new(0, 12, 0, 44)
+TargetListScroll.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
+TargetListScroll.BorderSizePixel = 0
+TargetListScroll.ScrollBarThickness = 2
+TargetListScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+TargetListScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+Instance.new("UICorner", TargetListScroll).CornerRadius = UDim.new(0, 5)
+Instance.new("UIStroke", TargetListScroll).Color = Color3.fromRGB(50, 50, 62)
+
+local tPad = Instance.new("UIPadding", TargetListScroll)
+tPad.PaddingTop, tPad.PaddingBottom, tPad.PaddingLeft, tPad.PaddingRight = UDim.new(0, 4), UDim.new(0, 4), UDim.new(0, 4), UDim.new(0, 4)
+Instance.new("UIListLayout", TargetListScroll).Padding = UDim.new(0, 3)
+
+local HudWidget = Instance.new("Frame", ScreenGui)
+HudWidget.Name = "KatenTargetHUD"
+HudWidget.Size = UDim2.new(0, 225, 0, 66)
+HudWidget.Position = UDim2.new(0.5, -112, 0.72, 0)
+HudWidget.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
+HudWidget.BackgroundTransparency = 0.08
+HudWidget.BorderSizePixel = 0
+HudWidget.Active = true
+HudWidget.Draggable = true
+HudWidget.Visible = false
+Instance.new("UICorner", HudWidget).CornerRadius = UDim.new(0, 8)
+Instance.new("UIStroke", HudWidget).Color = Color3.fromRGB(50, 50, 62)
+
+local HudAvatar = Instance.new("ImageLabel", HudWidget)
+HudAvatar.Size = UDim2.new(0, 48, 0, 48)
+HudAvatar.Position = UDim2.new(0, 9, 0.5, -24)
+HudAvatar.BackgroundColor3 = Color3.fromRGB(28, 28, 35)
+HudAvatar.BorderSizePixel = 0
+Instance.new("UICorner", HudAvatar).CornerRadius = UDim.new(0, 6)
+
+local HudName = Instance.new("TextLabel", HudWidget)
+HudName.Size = UDim2.new(1, -72, 0, 20)
+HudName.Position = UDim2.new(0, 65, 0, 8)
+HudName.BackgroundTransparency = 1
+HudName.Text = "Выберите игрока"
+HudName.TextColor3 = Color3.fromRGB(245, 245, 250)
+HudName.Font = Enum.Font.GothamBold
+HudName.TextSize = 13
+HudName.TextXAlignment = Enum.TextXAlignment.Left
+HudName.TextTruncate = Enum.TextTruncate.AtEnd
+
+local HudStats = Instance.new("TextLabel", HudWidget)
+HudStats.Size = UDim2.new(1, -72, 0, 16)
+HudStats.Position = UDim2.new(0, 65, 0, 28)
+HudStats.BackgroundTransparency = 1
+HudStats.Text = "HP: -- | Dist: --"
+HudStats.TextColor3 = Color3.fromRGB(170, 170, 185)
+HudStats.Font = Enum.Font.Gotham
+HudStats.TextSize = 11
+HudStats.TextXAlignment = Enum.TextXAlignment.Left
+
+local HpBarBG = Instance.new("Frame", HudWidget)
+HpBarBG.Size = UDim2.new(1, -74, 0, 7)
+HpBarBG.Position = UDim2.new(0, 65, 0, 48)
+HpBarBG.BackgroundColor3 = Color3.fromRGB(35, 35, 42)
+HpBarBG.BorderSizePixel = 0
+Instance.new("UICorner", HpBarBG).CornerRadius = UDim.new(1, 0)
+
+local HpBarFill = Instance.new("Frame", HpBarBG)
+HpBarFill.Size = UDim2.new(1, 0, 1, 0)
+HpBarFill.BackgroundColor3 = Color3.fromRGB(235, 45, 45)
+HpBarFill.BorderSizePixel = 0
+Instance.new("UICorner", HpBarFill).CornerRadius = UDim.new(1, 0)
+
+local selectedHudPlayer = nil
+local targetHudEnabled = false
+local targetHudConn = nil
+
+local function refreshTargetHudList()
+    for _, child in ipairs(TargetListScroll:GetChildren()) do
+        if child:IsA("TextButton") then child:Destroy() end
+    end
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer then
+            local btn = Instance.new("TextButton", TargetListScroll)
+            btn.Size = UDim2.new(1, 0, 0, 24)
+            btn.BorderSizePixel = 0
+            btn.Font = Enum.Font.GothamSemibold
+            btn.TextSize = 12
+            btn.TextXAlignment = Enum.TextXAlignment.Left
+            btn.Text = "  " .. plr.DisplayName .. " (@" .. plr.Name .. ")"
+            Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 4)
+
+            local isSel = (selectedHudPlayer == plr)
+            btn.BackgroundColor3 = isSel and Color3.fromRGB(185, 40, 40) or Color3.fromRGB(28, 28, 34)
+            btn.TextColor3 = isSel and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(190, 190, 200)
+
+            btn.MouseButton1Click:Connect(function()
+                selectedHudPlayer = plr
+                HudName.Text = plr.DisplayName
+                pcall(function()
+                    HudAvatar.Image = Players:GetUserThumbnailAsync(plr.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+                end)
+                refreshTargetHudList()
+            end)
+        end
+    end
+end
+
+Players.PlayerAdded:Connect(refreshTargetHudList)
+Players.PlayerRemoving:Connect(function(plr)
+    if selectedHudPlayer == plr then selectedHudPlayer = nil end
+    task.defer(refreshTargetHudList)
+end)
+refreshTargetHudList()
+
+local function stopTargetHud()
+    targetHudEnabled = false
+    HudWidget.Visible = false
+    if targetHudConn then
+        targetHudConn:Disconnect()
+        targetHudConn = nil
+    end
+end
+
+local function startTargetHud()
+    stopTargetHud()
+    targetHudEnabled = true
+    HudWidget.Visible = true
+
+    targetHudConn = RunService.Heartbeat:Connect(function()
+        if not targetHudEnabled then return end
+        if not selectedHudPlayer or not selectedHudPlayer.Parent then
+            HudName.Text = "Игрок не выбран"
+            HudStats.Text = "Выберите цель в Visual"
+            HpBarFill.Size = UDim2.new(0, 0, 1, 0)
+            return
+        end
+
+        local char = selectedHudPlayer.Character
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        local root = char and char:FindFirstChild("HumanoidRootPart")
+        local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+
+        if hum and root then
+            local hp = math.max(0, math.floor(hum.Health))
+            local maxHp = math.max(1, math.floor(hum.MaxHealth))
+            local dist = myRoot and math.floor((root.Position - myRoot.Position).Magnitude) or 0
+            HudStats.Text = string.format("HP: %d/%d  |  %dm", hp, maxHp, dist)
+            HpBarFill.Size = UDim2.new(math.clamp(hp / maxHp, 0, 1), 0, 1, 0)
+        else
+            HudStats.Text = "Мертв / Загрузка..."
+            HpBarFill.Size = UDim2.new(0, 0, 1, 0)
+        end
+    end)
+end
+
+TargetHudToggle.MouseButton1Click:Connect(function()
+    if not targetHudEnabled then
+        startTargetHud()
+        TargetHudToggle.Text = "Вкл"
+        TargetHudTitle.TextColor3 = Color3.fromRGB(235, 55, 55)
+        TweenService:Create(TargetHudToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+    else
+        stopTargetHud()
+        TargetHudToggle.Text = "Выкл"
+        TargetHudTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+        TweenService:Create(TargetHudToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play()
+    end
+end)
+-- =====================================================================
+-- [БЛОК 15.5] Вкладка Visual (Часть 3/3 — Custom Trail: Water / Flame)
+-- =====================================================================
+local TrailCard = Instance.new("Frame", pages["Visual"])
+TrailCard.Size = UDim2.new(1, -4, 0, 86)
+TrailCard.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+Instance.new("UICorner", TrailCard).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", TrailCard).Color = Color3.fromRGB(45, 45, 55)
+
+local TrailTitle = Instance.new("TextLabel", TrailCard)
+TrailTitle.Size = UDim2.new(1, -130, 0, 42)
+TrailTitle.Position = UDim2.new(0, 14, 0, 0)
+TrailTitle.BackgroundTransparency = 1
+TrailTitle.Text = "Custom Trail"
+TrailTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+TrailTitle.Font = Enum.Font.GothamBold
+TrailTitle.TextSize = 14
+TrailTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local TrailToggle = Instance.new("TextButton", TrailCard)
+TrailToggle.Size = UDim2.new(0, 105, 0, 28)
+TrailToggle.Position = UDim2.new(1, -117, 0, 7)
+TrailToggle.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
+TrailToggle.Text = "Выкл"
+TrailToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+TrailToggle.Font = Enum.Font.GothamBold
+TrailToggle.TextSize = 12
+Instance.new("UICorner", TrailToggle).CornerRadius = UDim.new(0, 6)
+
+local WaterBtn = Instance.new("TextButton", TrailCard)
+WaterBtn.Size = UDim2.new(0.5, -16, 0, 28)
+WaterBtn.Position = UDim2.new(0, 12, 0, 48)
+WaterBtn.BackgroundColor3 = Color3.fromRGB(35, 130, 220)
+WaterBtn.Text = "Water"
+WaterBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+WaterBtn.Font = Enum.Font.GothamBold
+WaterBtn.TextSize = 12
+Instance.new("UICorner", WaterBtn).CornerRadius = UDim.new(0, 5)
+
+local FlameBtn = Instance.new("TextButton", TrailCard)
+FlameBtn.Size = UDim2.new(0.5, -16, 0, 28)
+FlameBtn.Position = UDim2.new(0.5, 4, 0, 48)
+FlameBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 44)
+FlameBtn.Text = "Flame"
+FlameBtn.TextColor3 = Color3.fromRGB(200, 200, 210)
+FlameBtn.Font = Enum.Font.GothamBold
+FlameBtn.TextSize = 12
+Instance.new("UICorner", FlameBtn).CornerRadius = UDim.new(0, 5)
+
+local selectedTrailType = "Water"
+local customTrailEnabled = false
+local trailCharConn = nil
+
+local function removeCharacterTrail(char)
+    if not char then return end
+    for _, obj in ipairs(char:GetDescendants()) do
+        if obj.Name == "KatenCustomTrail" or obj.Name == "KatenTrailAtt0" or obj.Name == "KatenTrailAtt1" then
+            pcall(function() obj:Destroy() end)
+        end
+    end
+end
+
+local function applyCharacterTrail(char)
+    if not customTrailEnabled or not char then return end
+    removeCharacterTrail(char)
+
+    local root = char:FindFirstChild("HumanoidRootPart") or char:WaitForChild("HumanoidRootPart", 3)
+    if not root or not customTrailEnabled then return end
+
+    local att0 = Instance.new("Attachment", root)
+    att0.Name = "KatenTrailAtt0"
+    att0.Position = Vector3.new(0, 1.4, 0)
+
+    local att1 = Instance.new("Attachment", root)
+    att1.Name = "KatenTrailAtt1"
+    att1.Position = Vector3.new(0, -1.4, 0)
+
+    local trail = Instance.new("Trail", root)
+    trail.Name = "KatenCustomTrail"
+    trail.Attachment0 = att0
+    trail.Attachment1 = att1
+    trail.Lifetime = 0.55
+    trail.MinLength = 0.05
+    trail.FaceCamera = true
+    trail.LightEmission = 0.85
+
+    if selectedTrailType == "Water" then
+        trail.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(160, 240, 255)),
+            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(40, 165, 255)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(15, 70, 210))
+        })
+    else
+        trail.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 235, 90)),
+            ColorSequenceKeypoint.new(0.45, Color3.fromRGB(255, 105, 20)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(210, 25, 25))
+        })
+    end
+
+    trail.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.1),
+        NumberSequenceKeypoint.new(1, 1)
+    })
+    trail.WidthScale = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 1),
+        NumberSequenceKeypoint.new(1, 0.15)
+    })
+end
+
+WaterBtn.MouseButton1Click:Connect(function()
+    selectedTrailType = "Water"
+    WaterBtn.BackgroundColor3 = Color3.fromRGB(35, 130, 220)
+    WaterBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    FlameBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 44)
+    FlameBtn.TextColor3 = Color3.fromRGB(200, 200, 210)
+    if customTrailEnabled and LocalPlayer.Character then
+        applyCharacterTrail(LocalPlayer.Character)
+    end
+end)
+
+FlameBtn.MouseButton1Click:Connect(function()
+    selectedTrailType = "Flame"
+    FlameBtn.BackgroundColor3 = Color3.fromRGB(220, 75, 25)
+    FlameBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    WaterBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 44)
+    WaterBtn.TextColor3 = Color3.fromRGB(200, 200, 210)
+    if customTrailEnabled and LocalPlayer.Character then
+        applyCharacterTrail(LocalPlayer.Character)
+    end
+end)
+
+local function stopCustomTrail()
+    customTrailEnabled = false
+    if trailCharConn then
+        trailCharConn:Disconnect()
+        trailCharConn = nil
+    end
+    removeCharacterTrail(LocalPlayer.Character)
+end
+
+local function startCustomTrail()
+    stopCustomTrail()
+    customTrailEnabled = true
+    if LocalPlayer.Character then
+        applyCharacterTrail(LocalPlayer.Character)
+    end
+    trailCharConn = LocalPlayer.CharacterAdded:Connect(function(char)
+        task.wait(0.2)
+        applyCharacterTrail(char)
+    end)
+end
+
+TrailToggle.MouseButton1Click:Connect(function()
+    if not customTrailEnabled then
+        startCustomTrail()
+        TrailToggle.Text = "Вкл"
+        TrailTitle.TextColor3 = Color3.fromRGB(235, 55, 55)
+        TweenService:Create(TrailToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+    else
+        stopCustomTrail()
+        TrailToggle.Text = "Выкл"
+        TrailTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+        TweenService:Create(TrailToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play()
+    end
+end)
+
 -- =====================================================================
 -- [БЛОК 16] Вкладка Settings (Часть 1/3 — Right Alt и Show FPS)
 -- =====================================================================
