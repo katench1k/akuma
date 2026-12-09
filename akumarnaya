@@ -2890,7 +2890,8 @@ MysteryToggle.MouseButton1Click:Connect(function()
     end
 end)
 -- =====================================================================
--- [БЛОК 17] Вкладка Bind — Горячие клавиши для всех функций
+-- =====================================================================
+-- [БЛОК 17] Вкладка Bind — Горячие клавиши (работает во всех инжекторах)
 -- =====================================================================
 local BindHint = Instance.new("Frame", pages["Bind"])
 BindHint.Size = UDim2.new(1, -4, 0, 42)
@@ -2912,26 +2913,56 @@ BindHintLabel.TextXAlignment = Enum.TextXAlignment.Left
 local bindRegistry = {}
 local waitingBindData = nil
 
-local function findToggleByTitle(featureName)
+-- Поиск кнопки и эмуляция нажатия без getconnections
+local function triggerFeatureButton(featureName)
     for _, page in pairs(pages) do
         for _, card in ipairs(page:GetChildren()) do
             if card:IsA("Frame") then
                 local hasTitle = false
-                local btn = nil
+                local targetBtn = nil
                 for _, item in ipairs(card:GetChildren()) do
                     if item:IsA("TextLabel") and item.Text == featureName then
                         hasTitle = true
                     elseif item:IsA("TextButton") and (item.Text == "Вкл" or item.Text == "Выкл" or item.Text == "Включить" or item.Text == "Активировано") then
-                        btn = item
+                        targetBtn = item
                     end
                 end
-                if hasTitle and btn then
-                    return btn
+                if hasTitle and targetBtn then
+                    -- Способ 1: firesignal (если поддерживается)
+                    if typeof(firesignal) == "function" then
+                        pcall(function() firesignal(targetBtn.MouseButton1Click) end)
+                        pcall(function() firesignal(targetBtn.Activated) end)
+                        return
+                    end
+                    -- Способ 2: getconnections (если поддерживается)
+                    if typeof(getconnections) == "function" then
+                        local conns = getconnections(targetBtn.MouseButton1Click)
+                        if #conns > 0 then
+                            for _, c in ipairs(conns) do pcall(function() c:Fire() end) end
+                            return
+                        end
+                    end
+                    -- Способ 3: Универсальный виртуальный клик по координатам кнопки
+                    local oldVis = MainFrame.Visible
+                    local oldPage = targetBtn.Parent.Visible
+                    MainFrame.Visible = true
+                    targetBtn.Parent.Visible = true
+                    task.wait()
+                    local absPos = targetBtn.AbsolutePosition
+                    local absSize = targetBtn.AbsoluteSize
+                    local cx = absPos.X + absSize.X / 2
+                    local cy = absPos.Y + absSize.Y / 2 + 36
+                    VirtualInputManager:SendMouseButtonEvent(cx, cy, 0, true, game, 1)
+                    task.wait(0.01)
+                    VirtualInputManager:SendMouseButtonEvent(cx, cy, 0, false, game, 1)
+                    task.wait()
+                    targetBtn.Parent.Visible = oldPage
+                    MainFrame.Visible = oldVis
+                    return
                 end
             end
         end
     end
-    return nil
 end
 
 local bindableFeatures = {
@@ -3018,12 +3049,7 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
 
     for _, entry in ipairs(bindRegistry) do
         if entry.Key and input.KeyCode == entry.Key then
-            local targetBtn = findToggleByTitle(entry.Name)
-            if targetBtn then
-                for _, conn in ipairs(getconnections and getconnections(targetBtn.MouseButton1Click) or {}) do
-                    conn:Fire()
-                end
-            end
+            task.spawn(triggerFeatureButton, entry.Name)
         end
     end
 end)
