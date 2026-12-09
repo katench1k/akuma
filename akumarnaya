@@ -324,6 +324,154 @@ ActivateBtn.MouseButton1Click:Connect(function()
     NamelessTitle.TextColor3 = Color3.fromRGB(235, 55, 55)
     TweenService:Create(ActivateBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
 end)
+-- =====================================================================
+-- [БЛОК 6.1] Вкладка FastFlag — A1zenArchangel (Galaxy / FPS Boost)
+-- =====================================================================
+local AizenCard = Instance.new("Frame", pages["FastFlag"])
+AizenCard.Size = UDim2.new(1, -4, 0, 48)
+AizenCard.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+Instance.new("UICorner", AizenCard).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", AizenCard).Color = Color3.fromRGB(45, 45, 55)
+
+local AizenTitle = Instance.new("TextLabel", AizenCard)
+AizenTitle.Size = UDim2.new(1, -130, 1, 0)
+AizenTitle.Position = UDim2.new(0, 14, 0, 0)
+AizenTitle.BackgroundTransparency = 1
+AizenTitle.Text = "A1zenArchangel"
+AizenTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+AizenTitle.Font = Enum.Font.GothamBold
+AizenTitle.TextSize = 14
+AizenTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local AizenBtn = Instance.new("TextButton", AizenCard)
+AizenBtn.Size = UDim2.new(0, 105, 0, 30)
+AizenBtn.Position = UDim2.new(1, -117, 0.5, -15)
+AizenBtn.BackgroundColor3 = Color3.fromRGB(220, 40, 40)
+AizenBtn.Text = "Включить"
+AizenBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+AizenBtn.Font = Enum.Font.GothamBold
+AizenBtn.TextSize = 12
+Instance.new("UICorner", AizenBtn).CornerRadius = UDim.new(0, 6)
+
+local aizenBoostActive = false
+
+local function applyAizenSky()
+    pcall(function()
+        local old = Workspace:FindFirstChild("AizenchikSkyGalaxy")
+        if old then old:Destroy() end
+
+        Lighting.ClockTime = 0
+        Lighting.TimeOfDay = "00:00:00"
+        Lighting.GlobalShadows = false
+        Lighting.EnvironmentSpecularScale = 0
+        Lighting.EnvironmentDiffuseScale = 0.65
+        Lighting.Brightness = 3.5
+        Lighting.ExposureCompensation = 0.35
+        Lighting.Ambient = Color3.fromRGB(205, 212, 238)
+        Lighting.OutdoorAmbient = Color3.fromRGB(220, 226, 250)
+        Lighting.ColorShift_Top = Color3.fromRGB(215, 225, 255)
+        Lighting.ColorShift_Bottom = Color3.fromRGB(165, 175, 210)
+        Lighting.FogColor = Color3.fromRGB(82, 92, 145)
+        Lighting.FogStart = 450
+        Lighting.FogEnd = 2600
+
+        for _, ch in ipairs(Lighting:GetChildren()) do
+            if ch:IsA("PostEffect") or ch:IsA("Atmosphere") or (ch:IsA("Sky") and ch.Name ~= "AizenchikGalaxySky") then
+                ch:Destroy()
+            end
+        end
+
+        local sky = Lighting:FindFirstChild("AizenchikGalaxySky") or Instance.new("Sky")
+        sky.Name = "AizenchikGalaxySky"
+        sky.Parent = Lighting
+        sky.SkyboxBk = "rbxassetid://159454299"
+        sky.SkyboxDn = "rbxassetid://159454296"
+        sky.SkyboxFt = "rbxassetid://159454303"
+        sky.SkyboxLf = "rbxassetid://159454288"
+        sky.SkyboxRt = "rbxassetid://159454307"
+        sky.SkyboxUp = "rbxassetid://159454292"
+        sky.SunAngularSize = 3
+        sky.MoonAngularSize = 7
+        sky.StarCount = 5000
+        sky.CelestialBodiesShown = true
+    end)
+end
+
+local function optAizenPart(o)
+    pcall(function()
+        if o:IsA("BasePart") then
+            o.CastShadow = false
+            if o:IsA("MeshPart") then
+                o.TextureID = ""
+            end
+            if o.Material == Enum.Material.Neon or o.Material == Enum.Material.Glass then
+                o.Material = Enum.Material.SmoothPlastic
+            end
+        elseif o:IsA("ParticleEmitter") or o:IsA("Trail") or o:IsA("Beam") or o:IsA("Fire") or o:IsA("Smoke") or o:IsA("Sparkles") then
+            o.Enabled = false
+        elseif o:IsA("Explosion") then
+            o.BlastPressure = 0
+        end
+    end)
+end
+
+local function runAizenBoost()
+    if aizenBoostActive then return end
+    aizenBoostActive = true
+
+    pcall(function()
+        if typeof(setfpscap) == "function" then
+            setfpscap(999)
+        end
+    end)
+    pcall(function()
+        settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+    end)
+
+    applyAizenSky()
+
+    pcall(function()
+        local tr = Workspace:FindFirstChildOfClass("Terrain")
+        if tr then
+            tr.WaterWaveSize = 0
+            tr.WaterWaveSpeed = 0
+            tr.WaterReflectance = 0.08
+            tr.WaterTransparency = 0.2
+            tr.Decoration = false
+        end
+
+        for _, o in ipairs(Workspace:GetDescendants()) do
+            optAizenPart(o)
+        end
+
+        Workspace.DescendantAdded:Connect(function(o)
+            if aizenBoostActive then
+                optAizenPart(o)
+            end
+        end)
+
+        task.spawn(function()
+            while aizenBoostActive do
+                task.wait(1.5)
+                applyAizenSky()
+            end
+        end)
+    end)
+
+    LocalPlayer.Idled:Connect(function()
+        pcall(function()
+            VirtualUser:Button2Down(Vector2.zero, Workspace.CurrentCamera.CFrame)
+            task.wait(1)
+            VirtualUser:Button2Up(Vector2.zero, Workspace.CurrentCamera.CFrame)
+        end)
+    end)
+
+    AizenBtn.Text = "Активировано"
+    AizenTitle.TextColor3 = Color3.fromRGB(235, 55, 55)
+    TweenService:Create(AizenBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+end
+
+AizenBtn.MouseButton1Click:Connect(runAizenBoost)
 -- [БЛОК 7] Вкладка Main — FastHits
 local HitsCard = Instance.new("Frame", pages["Main"])
 HitsCard.Size = UDim2.new(1, -4, 0, 86)
