@@ -2753,7 +2753,7 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
     end
 end)
 -- =====================================================================
--- [БЛОК 18] Вкладка Visual — Fake Hashira Title (Оригинальный стиль)
+-- [БЛОК 18] Вкладка Visual — Fake Hashira Title (Текст: утютю)
 -- =====================================================================
 do
     local HashiraCard = Instance.new("Frame", pages["Visual"])
@@ -2766,7 +2766,7 @@ do
     HashiraTitle.Size = UDim2.new(1, -130, 1, 0)
     HashiraTitle.Position = UDim2.new(0, 14, 0, 0)
     HashiraTitle.BackgroundTransparency = 1
-    HashiraTitle.Text = "Fake Hashira"
+    HashiraTitle.Text = "Fake Hashira (утютю)"
     HashiraTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
     HashiraTitle.Font = Enum.Font.GothamBold
     HashiraTitle.TextSize = 14
@@ -2800,11 +2800,10 @@ do
         container.Size = UDim2.new(1, 0, 1, 0)
         container.BackgroundTransparency = 1
 
-        -- Тёмно-фиолетовый ромб слева за буквой H
         local diamond = Instance.new("Frame", container)
         diamond.Name = "Diamond"
         diamond.Size = UDim2.new(0, 26, 0, 26)
-        diamond.Position = UDim2.new(0.5, -86, 0.5, -13)
+        diamond.Position = UDim2.new(0.5, -62, 0.5, -13)
         diamond.Rotation = 45
         diamond.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
         diamond.BorderSizePixel = 0
@@ -2822,13 +2821,12 @@ do
         diaStroke.Thickness = 1.4
         diaStroke.Color = Color3.fromRGB(145, 65, 130)
 
-        -- Надпись HASHIRA с градиентом от малиново-фиолетового к золотому
         local lbl = Instance.new("TextLabel", container)
         lbl.Name = "TitleText"
-        lbl.Size = UDim2.new(0, 210, 0, 42)
-        lbl.Position = UDim2.new(0.5, -80, 0.5, -21)
+        lbl.Size = UDim2.new(0, 180, 0, 42)
+        lbl.Position = UDim2.new(0.5, -56, 0.5, -21)
         lbl.BackgroundTransparency = 1
-        lbl.Text = "HASHIRA"
+        lbl.Text = "утютю"
         lbl.Font = Enum.Font.Antique
         lbl.TextScaled = true
         lbl.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -2855,7 +2853,6 @@ do
         local head = char:FindFirstChild("Head")
         if not head then return end
 
-        -- Скрываем стандартный титул игры, если он надет, чтобы не накладывался
         for _, obj in ipairs(char:GetDescendants()) do
             if obj:IsA("BillboardGui") and obj.Name ~= "KatenFakeHashira" then
                 local n = obj.Name:lower()
