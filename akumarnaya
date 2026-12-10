@@ -2743,10 +2743,12 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
         return
     end
 
-    if gameProcessed or UserInputService:GetFocusedTextBox() then return end
+        if gameProcessed or UserInputService:GetFocusedTextBox() then return end
     if input.UserInputType == Enum.UserInputType.Keyboard then
         for _, entry in ipairs(activeKeybinds) do
             if entry.Key and input.KeyCode == entry.Key then
                 task.spawn(entry.Callback)
             end
         end
+    end
+end)
