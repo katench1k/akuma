@@ -2753,7 +2753,7 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
     end
 end)
 -- =====================================================================
--- [БЛОК 18] Вкладка Visual — Fake Hashira Title (Визуальный титул)
+-- [БЛОК 18] Вкладка Visual — Fake Hashira Title (Оригинальный стиль)
 -- =====================================================================
 do
     local HashiraCard = Instance.new("Frame", pages["Visual"])
@@ -2784,43 +2784,92 @@ do
 
     local fakeHashiraEnabled = false
     local hashiraConn = nil
-    local savedOriginalTitles = {}
+    local hiddenOriginalGuis = {}
+
+    local function createHashiraGui(head)
+        local bb = Instance.new("BillboardGui")
+        bb.Name = "KatenFakeHashira"
+        bb.Adornee = head
+        bb.Size = UDim2.new(0, 260, 0, 65)
+        bb.StudsOffset = Vector3.new(0, 2.8, 0)
+        bb.AlwaysOnTop = false
+        bb.MaxDistance = 120
+        bb.Parent = head
+
+        local container = Instance.new("Frame", bb)
+        container.Size = UDim2.new(1, 0, 1, 0)
+        container.BackgroundTransparency = 1
+
+        -- Тёмно-фиолетовый ромб слева за буквой H
+        local diamond = Instance.new("Frame", container)
+        diamond.Name = "Diamond"
+        diamond.Size = UDim2.new(0, 26, 0, 26)
+        diamond.Position = UDim2.new(0.5, -86, 0.5, -13)
+        diamond.Rotation = 45
+        diamond.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        diamond.BorderSizePixel = 0
+        diamond.ZIndex = 1
+
+        local diaGrad = Instance.new("UIGradient", diamond)
+        diaGrad.Rotation = 45
+        diaGrad.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(55, 18, 65)),
+            ColorSequenceKeypoint.new(0.6, Color3.fromRGB(20, 10, 28)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 8, 14))
+        })
+
+        local diaStroke = Instance.new("UIStroke", diamond)
+        diaStroke.Thickness = 1.4
+        diaStroke.Color = Color3.fromRGB(145, 65, 130)
+
+        -- Надпись HASHIRA с градиентом от малиново-фиолетового к золотому
+        local lbl = Instance.new("TextLabel", container)
+        lbl.Name = "TitleText"
+        lbl.Size = UDim2.new(0, 210, 0, 42)
+        lbl.Position = UDim2.new(0.5, -80, 0.5, -21)
+        lbl.BackgroundTransparency = 1
+        lbl.Text = "HASHIRA"
+        lbl.Font = Enum.Font.Antique
+        lbl.TextScaled = true
+        lbl.TextColor3 = Color3.fromRGB(255, 255, 255)
+        lbl.TextXAlignment = Enum.TextXAlignment.Left
+        lbl.ZIndex = 2
+
+        local txtGrad = Instance.new("UIGradient", lbl)
+        txtGrad.Rotation = 90
+        txtGrad.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0.0, Color3.fromRGB(215, 55, 145)),
+            ColorSequenceKeypoint.new(0.45, Color3.fromRGB(235, 110, 75)),
+            ColorSequenceKeypoint.new(1.0, Color3.fromRGB(255, 195, 35))
+        })
+
+        local txtStroke = Instance.new("UIStroke", lbl)
+        txtStroke.Thickness = 2
+        txtStroke.Color = Color3.fromRGB(22, 10, 15)
+        txtStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+    end
 
     local function applyHashiraVisual()
         local char = LocalPlayer.Character
         if not char then return end
-        local foundExisting = false
+        local head = char:FindFirstChild("Head")
+        if not head then return end
 
+        -- Скрываем стандартный титул игры, если он надет, чтобы не накладывался
         for _, obj in ipairs(char:GetDescendants()) do
-            if obj:IsA("TextLabel") and obj.Parent and obj.Parent:IsA("BillboardGui") then
-                local nameLower = (obj.Name .. obj.Parent.Name):lower()
-                if nameLower:find("title") or nameLower:find("rank") or nameLower:find("tag") or nameLower:find("overhead") then
-                    if not savedOriginalTitles[obj] then
-                        savedOriginalTitles[obj] = { Text = obj.Text, Color = obj.TextColor3 }
+            if obj:IsA("BillboardGui") and obj.Name ~= "KatenFakeHashira" then
+                local n = obj.Name:lower()
+                if n:find("title") or n:find("rank") or n:find("tag") or n:find("overhead") then
+                    if obj.Enabled then
+                        obj.Enabled = false
+                        hiddenOriginalGuis[obj] = true
                     end
-                    obj.Text = "Hashira"
-                    obj.TextColor3 = Color3.fromRGB(255, 215, 0)
-                    foundExisting = true
                 end
             end
         end
 
-        local head = char:FindFirstChild("Head")
-        if not foundExisting and head and not head:FindFirstChild("KatenFakeHashira") then
-            local bb = Instance.new("BillboardGui", head)
-            bb.Name = "KatenFakeHashira"
-            bb.Size = UDim2.new(0, 200, 0, 40)
-            bb.StudsOffset = Vector3.new(0, 3.2, 0)
-            bb.AlwaysOnTop = true
-
-            local lbl = Instance.new("TextLabel", bb)
-            lbl.Size = UDim2.new(1, 0, 1, 0)
-            lbl.BackgroundTransparency = 1
-            lbl.Text = "Hashira"
-            lbl.Font = Enum.Font.GothamBlack
-            lbl.TextSize = 18
-            lbl.TextColor3 = Color3.fromRGB(255, 215, 0)
-            lbl.TextStrokeTransparency = 0.2
+        if not head:FindFirstChild("KatenFakeHashira") then
+            createHashiraGui(head)
         end
     end
 
@@ -2830,13 +2879,13 @@ do
             hashiraConn:Disconnect()
             hashiraConn = nil
         end
-        for obj, orig in pairs(savedOriginalTitles) do
-            if obj and obj.Parent then
-                obj.Text = orig.Text
-                obj.TextColor3 = orig.Color
+
+        for gui in pairs(hiddenOriginalGuis) do
+            if gui and gui.Parent then
+                gui.Enabled = true
             end
         end
-        savedOriginalTitles = {}
+        hiddenOriginalGuis = {}
 
         local char = LocalPlayer.Character
         local head = char and char:FindFirstChild("Head")
