@@ -2753,7 +2753,7 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
     end
 end)
 -- =====================================================================
--- [БЛОК 18] Вкладка Visual — Custom Title (3D-масштаб как в игре)
+-- [БЛОК 18] Вкладка Visual — Custom Title (Точный стиль HASHIRA)
 -- =====================================================================
 do
     local customTitleText = "HASHIRA"
@@ -2813,40 +2813,39 @@ do
 
     local function updateTitleLayout(bb)
         if not bb then return end
-        local container = bb:FindFirstChild("Container")
-        if not container then return end
-        local lbl = container:FindFirstChild("TitleText")
-        local diamond = container:FindFirstChild("Diamond")
-        if not lbl or not diamond then return end
-
-        lbl.Text = customTitleText
-        local charCount = utf8.len(customTitleText) or #customTitleText
-        local textScaleW = math.clamp(charCount * 0.085, 0.22, 0.88)
-
-        lbl.Size = UDim2.new(textScaleW, 0, 0.65, 0)
-        lbl.Position = UDim2.new(0.5 - (textScaleW / 2), 0, 0.175, 0)
-        diamond.Position = UDim2.new(0.5 - (textScaleW / 2) - 0.025, 0, 0.29, 0)
+        local holder = bb:FindFirstChild("Holder")
+        if not holder then return end
+        local lbl = holder:FindFirstChild("TitleText")
+        if lbl then
+            lbl.Text = customTitleText
+        end
     end
 
     local function createHashiraGui(head)
         local bb = Instance.new("BillboardGui")
         bb.Name = "KatenFakeHashira"
         bb.Adornee = head
-        -- Размер в стадах (Scale), а не в пикселях — уменьшается при отдалении камеры
-        bb.Size = UDim2.new(8.5, 0, 1.8, 0)
-        bb.StudsOffset = Vector3.new(0, 2.7, 0)
+        bb.Size = UDim2.new(12, 0, 2.4, 0)
+        bb.StudsOffset = Vector3.new(0, 2.25, 0)
         bb.AlwaysOnTop = false
         bb.MaxDistance = 120
         bb.Parent = head
 
-        local container = Instance.new("Frame", bb)
-        container.Name = "Container"
-        container.Size = UDim2.new(1, 0, 1, 0)
-        container.BackgroundTransparency = 1
+        -- Центрированный контейнер, который сам подстраивает ширину под текст
+        local holder = Instance.new("Frame", bb)
+        holder.Name = "Holder"
+        holder.AnchorPoint = Vector2.new(0.5, 0.5)
+        holder.Position = UDim2.new(0.5, 0, 0.5, 0)
+        holder.Size = UDim2.new(0, 0, 0.62, 0)
+        holder.AutomaticSize = Enum.AutomaticSize.X
+        holder.BackgroundTransparency = 1
 
-        local diamond = Instance.new("Frame", container)
+        -- Ромб привязан к левому краю текста (X = 0)
+        local diamond = Instance.new("Frame", holder)
         diamond.Name = "Diamond"
-        diamond.Size = UDim2.new(0.42, 0, 0.42, 0)
+        diamond.AnchorPoint = Vector2.new(0.35, 0.5)
+        diamond.Position = UDim2.new(0, 0, 0.5, 0)
+        diamond.Size = UDim2.new(0.76, 0, 0.76, 0)
         diamond.SizeConstraint = Enum.SizeConstraint.RelativeYY
         diamond.Rotation = 45
         diamond.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -2856,38 +2855,41 @@ do
         local diaGrad = Instance.new("UIGradient", diamond)
         diaGrad.Rotation = 45
         diaGrad.Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(55, 18, 65)),
-            ColorSequenceKeypoint.new(0.6, Color3.fromRGB(20, 10, 28)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 8, 14))
+            ColorSequenceKeypoint.new(0.0, Color3.fromRGB(68, 22, 78)),
+            ColorSequenceKeypoint.new(0.55, Color3.fromRGB(24, 12, 32)),
+            ColorSequenceKeypoint.new(1.0, Color3.fromRGB(10, 8, 14))
         })
 
         local diaStroke = Instance.new("UIStroke", diamond)
-        diaStroke.Thickness = 1.2
-        diaStroke.Color = Color3.fromRGB(145, 65, 130)
+        diaStroke.Thickness = 1.6
+        diaStroke.Color = Color3.fromRGB(155, 70, 140)
 
-        local lbl = Instance.new("TextLabel", container)
+        -- Текст с автошириной и точным оригинальным градиентом
+        local lbl = Instance.new("TextLabel", holder)
         lbl.Name = "TitleText"
+        lbl.Size = UDim2.new(0, 0, 1, 0)
+        lbl.AutomaticSize = Enum.AutomaticSize.X
         lbl.BackgroundTransparency = 1
+        lbl.Text = customTitleText
         lbl.Font = Enum.Font.Antique
         lbl.TextScaled = true
         lbl.TextColor3 = Color3.fromRGB(255, 255, 255)
-        lbl.TextXAlignment = Enum.TextXAlignment.Left
+        lbl.TextXAlignment = Enum.TextXAlignment.Center
         lbl.ZIndex = 2
 
         local txtGrad = Instance.new("UIGradient", lbl)
         txtGrad.Rotation = 90
         txtGrad.Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0.0, Color3.fromRGB(215, 55, 145)),
-            ColorSequenceKeypoint.new(0.45, Color3.fromRGB(235, 110, 75)),
-            ColorSequenceKeypoint.new(1.0, Color3.fromRGB(255, 195, 35))
+            ColorSequenceKeypoint.new(0.0, Color3.fromRGB(215, 50, 145)),
+            ColorSequenceKeypoint.new(0.42, Color3.fromRGB(235, 115, 65)),
+            ColorSequenceKeypoint.new(1.0, Color3.fromRGB(255, 200, 30))
         })
 
         local txtStroke = Instance.new("UIStroke", lbl)
-        txtStroke.Thickness = 1.6
-        txtStroke.Color = Color3.fromRGB(22, 10, 15)
+        txtStroke.Thickness = 2.2
+        txtStroke.Color = Color3.fromRGB(18, 8, 12)
+        txtStroke.LineJoinMode = Enum.LineJoinMode.Round
         txtStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
-
-        updateTitleLayout(bb)
     end
 
     local function applyHashiraVisual()
@@ -2972,3 +2974,4 @@ do
         end
     end)
 end
+
