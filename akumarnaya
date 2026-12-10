@@ -2752,66 +2752,9 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
         end
 -- =====================================================================
 -- =====================================================================
--- [БЛОК 18] Вкладка ??? — Fake Hashira Title (Авто-создание вкладки)
+-- [БЛОК 18] Вкладка Visual — Fake Hashira Title (Визуальный титул)
 -- =====================================================================
-local targetPage = pages["???"]
-
--- Если вкладки "???" нет в начале скрипта, создаем её автоматически
-if not targetPage then
-    targetPage = Instance.new("ScrollingFrame")
-    targetPage.Name = "???_Page"
-    targetPage.Size = pages["Main"].Size
-    targetPage.Position = pages["Main"].Position
-    targetPage.BackgroundTransparency = 1
-    targetPage.BorderSizePixel = 0
-    targetPage.ScrollBarThickness = 2
-    targetPage.AutomaticCanvasSize = Enum.AutomaticSize.Y
-    targetPage.CanvasSize = UDim2.new(0, 0, 0, 0)
-    targetPage.Visible = false
-    targetPage.Parent = pages["Main"].Parent
-
-    local layout = Instance.new("UIListLayout", targetPage)
-    layout.Padding = UDim.new(0, 8)
-    layout.SortOrder = Enum.SortOrder.LayoutOrder
-
-    pages["???"] = targetPage
-
-    -- Ищем боковую панель с кнопками вкладок и добавляем кнопку "???"
-    for _, v in ipairs(MainFrame:GetDescendants()) do
-        if v:IsA("TextButton") and v.Text == "Main" and v.Parent then
-            local tabBtn = v:Clone()
-            tabBtn.Name = "???_Tab"
-            tabBtn.Text = "???"
-            tabBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
-            tabBtn.TextColor3 = Color3.fromRGB(180, 180, 190)
-            tabBtn.Parent = v.Parent
-
-            tabBtn.MouseButton1Click:Connect(function()
-                for _, p in pairs(pages) do
-                    if p:IsA("GuiObject") then p.Visible = false end
-                end
-                for _, btn in ipairs(v.Parent:GetChildren()) do
-                    if btn:IsA("TextButton") then
-                        btn.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
-                        btn.TextColor3 = Color3.fromRGB(180, 180, 190)
-                    end
-                end
-                targetPage.Visible = true
-                tabBtn.BackgroundColor3 = Color3.fromRGB(200, 45, 45)
-                tabBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-            end)
-            break
-        end
-    end
-end
-
-for _, child in ipairs(targetPage:GetChildren()) do
-    if not child:IsA("UIListLayout") then
-        child:Destroy()
-    end
-end
-
-local HashiraCard = Instance.new("Frame", targetPage)
+local HashiraCard = Instance.new("Frame", pages["Visual"])
 HashiraCard.Size = UDim2.new(1, -4, 0, 48)
 HashiraCard.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
 Instance.new("UICorner", HashiraCard).CornerRadius = UDim.new(0, 6)
@@ -2925,4 +2868,53 @@ HashiraToggle.MouseButton1Click:Connect(function()
     end
 end)
 
-end)
+-- Добавляем бинд в конец вкладки Bind
+if pages["Bind"] and activeKeybinds then
+    local card = Instance.new("Frame", pages["Bind"])
+    card.Size = UDim2.new(1, -4, 0, 44)
+    card.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+    Instance.new("UICorner", card).CornerRadius = UDim.new(0, 6)
+    Instance.new("UIStroke", card).Color = Color3.fromRGB(45, 45, 55)
+
+    local title = Instance.new("TextLabel", card)
+    title.Size = UDim2.new(1, -135, 1, 0)
+    title.Position = UDim2.new(0, 14, 0, 0)
+    title.BackgroundTransparency = 1
+    title.Text = "Fake Hashira"
+    title.TextColor3 = Color3.fromRGB(235, 235, 240)
+    title.Font = Enum.Font.GothamBold
+    title.TextSize = 13
+    title.TextXAlignment = Enum.TextXAlignment.Left
+
+    local bindBtn = Instance.new("TextButton", card)
+    bindBtn.Size = UDim2.new(0, 110, 0, 28)
+    bindBtn.Position = UDim2.new(1, -120, 0.5, -14)
+    bindBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 44)
+    bindBtn.Text = "None"
+    bindBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    bindBtn.Font = Enum.Font.GothamBold
+    bindBtn.TextSize = 12
+    Instance.new("UICorner", bindBtn).CornerRadius = UDim.new(0, 5)
+    Instance.new("UIStroke", bindBtn).Color = Color3.fromRGB(60, 60, 75)
+
+    local entry = {
+        Key = nil,
+        Button = bindBtn,
+        Callback = function()
+            if typeof(firesignal) == "function" then
+                firesignal(HashiraToggle.MouseButton1Click)
+            end
+        end
+    }
+    table.insert(activeKeybinds, entry)
+
+    bindBtn.MouseButton1Click:Connect(function()
+        if listeningBind then
+            listeningBind.Button.Text = listeningBind.Key and listeningBind.Key.Name or "None"
+            listeningBind.Button.BackgroundColor3 = Color3.fromRGB(35, 35, 44)
+        end
+        listeningBind = entry
+        bindBtn.Text = "..."
+        bindBtn.BackgroundColor3 = Color3.fromRGB(200, 45, 45)
+    end)
+end
