@@ -2752,3 +2752,121 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
         end
     end
 end)
+-- =====================================================================
+-- [БЛОК 18] Вкладка Visual — Fake Hashira Title (Визуальный титул)
+-- =====================================================================
+do
+    local HashiraCard = Instance.new("Frame", pages["Visual"])
+    HashiraCard.Size = UDim2.new(1, -4, 0, 48)
+    HashiraCard.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+    Instance.new("UICorner", HashiraCard).CornerRadius = UDim.new(0, 6)
+    Instance.new("UIStroke", HashiraCard).Color = Color3.fromRGB(45, 45, 55)
+
+    local HashiraTitle = Instance.new("TextLabel", HashiraCard)
+    HashiraTitle.Size = UDim2.new(1, -130, 1, 0)
+    HashiraTitle.Position = UDim2.new(0, 14, 0, 0)
+    HashiraTitle.BackgroundTransparency = 1
+    HashiraTitle.Text = "Fake Hashira"
+    HashiraTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+    HashiraTitle.Font = Enum.Font.GothamBold
+    HashiraTitle.TextSize = 14
+    HashiraTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+    local HashiraToggle = Instance.new("TextButton", HashiraCard)
+    HashiraToggle.Size = UDim2.new(0, 105, 0, 30)
+    HashiraToggle.Position = UDim2.new(1, -117, 0.5, -15)
+    HashiraToggle.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
+    HashiraToggle.Text = "Выкл"
+    HashiraToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+    HashiraToggle.Font = Enum.Font.GothamBold
+    HashiraToggle.TextSize = 12
+    Instance.new("UICorner", HashiraToggle).CornerRadius = UDim.new(0, 6)
+
+    local fakeHashiraEnabled = false
+    local hashiraConn = nil
+    local savedOriginalTitles = {}
+
+    local function applyHashiraVisual()
+        local char = LocalPlayer.Character
+        if not char then return end
+        local foundExisting = false
+
+        for _, obj in ipairs(char:GetDescendants()) do
+            if obj:IsA("TextLabel") and obj.Parent and obj.Parent:IsA("BillboardGui") then
+                local nameLower = (obj.Name .. obj.Parent.Name):lower()
+                if nameLower:find("title") or nameLower:find("rank") or nameLower:find("tag") or nameLower:find("overhead") then
+                    if not savedOriginalTitles[obj] then
+                        savedOriginalTitles[obj] = { Text = obj.Text, Color = obj.TextColor3 }
+                    end
+                    obj.Text = "Hashira"
+                    obj.TextColor3 = Color3.fromRGB(255, 215, 0)
+                    foundExisting = true
+                end
+            end
+        end
+
+        local head = char:FindFirstChild("Head")
+        if not foundExisting and head and not head:FindFirstChild("KatenFakeHashira") then
+            local bb = Instance.new("BillboardGui", head)
+            bb.Name = "KatenFakeHashira"
+            bb.Size = UDim2.new(0, 200, 0, 40)
+            bb.StudsOffset = Vector3.new(0, 3.2, 0)
+            bb.AlwaysOnTop = true
+
+            local lbl = Instance.new("TextLabel", bb)
+            lbl.Size = UDim2.new(1, 0, 1, 0)
+            lbl.BackgroundTransparency = 1
+            lbl.Text = "Hashira"
+            lbl.Font = Enum.Font.GothamBlack
+            lbl.TextSize = 18
+            lbl.TextColor3 = Color3.fromRGB(255, 215, 0)
+            lbl.TextStrokeTransparency = 0.2
+        end
+    end
+
+    local function stopFakeHashira()
+        fakeHashiraEnabled = false
+        if hashiraConn then
+            hashiraConn:Disconnect()
+            hashiraConn = nil
+        end
+        for obj, orig in pairs(savedOriginalTitles) do
+            if obj and obj.Parent then
+                obj.Text = orig.Text
+                obj.TextColor3 = orig.Color
+            end
+        end
+        savedOriginalTitles = {}
+
+        local char = LocalPlayer.Character
+        local head = char and char:FindFirstChild("Head")
+        if head and head:FindFirstChild("KatenFakeHashira") then
+            head.KatenFakeHashira:Destroy()
+        end
+    end
+
+    local function startFakeHashira()
+        stopFakeHashira()
+        fakeHashiraEnabled = true
+        applyHashiraVisual()
+        hashiraConn = RunService.Heartbeat:Connect(function()
+            if fakeHashiraEnabled then
+                applyHashiraVisual()
+            end
+        end)
+    end
+
+    HashiraToggle.MouseButton1Click:Connect(function()
+        if not fakeHashiraEnabled then
+            startFakeHashira()
+            HashiraToggle.Text = "Вкл"
+            HashiraTitle.TextColor3 = Color3.fromRGB(235, 55, 55)
+            TweenService:Create(HashiraToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 160, 75)}):Play()
+        else
+            stopFakeHashira()
+            HashiraToggle.Text = "Выкл"
+            HashiraTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
+            TweenService:Create(HashiraToggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(55, 55, 65)}):Play()
+        end
+    end)
+end
