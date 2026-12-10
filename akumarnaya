@@ -2753,7 +2753,7 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
     end
 end)
 -- =====================================================================
--- [БЛОК 18] Вкладка Visual — Custom Title (Свой текст в стиле Hashira)
+-- [БЛОК 18] Вкладка Visual — Custom Title (3D-масштаб как в игре)
 -- =====================================================================
 do
     local customTitleText = "HASHIRA"
@@ -2821,18 +2821,20 @@ do
 
         lbl.Text = customTitleText
         local charCount = utf8.len(customTitleText) or #customTitleText
-        local approxWidth = math.clamp(charCount * 17, 45, 240)
-        lbl.Size = UDim2.new(0, approxWidth, 0, 42)
-        lbl.Position = UDim2.new(0.5, -approxWidth / 2, 0.5, -21)
-        diamond.Position = UDim2.new(0.5, (-approxWidth / 2) - 6, 0.5, -13)
+        local textScaleW = math.clamp(charCount * 0.085, 0.22, 0.88)
+
+        lbl.Size = UDim2.new(textScaleW, 0, 0.65, 0)
+        lbl.Position = UDim2.new(0.5 - (textScaleW / 2), 0, 0.175, 0)
+        diamond.Position = UDim2.new(0.5 - (textScaleW / 2) - 0.025, 0, 0.29, 0)
     end
 
     local function createHashiraGui(head)
         local bb = Instance.new("BillboardGui")
         bb.Name = "KatenFakeHashira"
         bb.Adornee = head
-        bb.Size = UDim2.new(0, 320, 0, 65)
-        bb.StudsOffset = Vector3.new(0, 2.8, 0)
+        -- Размер в стадах (Scale), а не в пикселях — уменьшается при отдалении камеры
+        bb.Size = UDim2.new(8.5, 0, 1.8, 0)
+        bb.StudsOffset = Vector3.new(0, 2.7, 0)
         bb.AlwaysOnTop = false
         bb.MaxDistance = 120
         bb.Parent = head
@@ -2844,7 +2846,8 @@ do
 
         local diamond = Instance.new("Frame", container)
         diamond.Name = "Diamond"
-        diamond.Size = UDim2.new(0, 26, 0, 26)
+        diamond.Size = UDim2.new(0.42, 0, 0.42, 0)
+        diamond.SizeConstraint = Enum.SizeConstraint.RelativeYY
         diamond.Rotation = 45
         diamond.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
         diamond.BorderSizePixel = 0
@@ -2859,7 +2862,7 @@ do
         })
 
         local diaStroke = Instance.new("UIStroke", diamond)
-        diaStroke.Thickness = 1.4
+        diaStroke.Thickness = 1.2
         diaStroke.Color = Color3.fromRGB(145, 65, 130)
 
         local lbl = Instance.new("TextLabel", container)
@@ -2880,7 +2883,7 @@ do
         })
 
         local txtStroke = Instance.new("UIStroke", lbl)
-        txtStroke.Thickness = 2
+        txtStroke.Thickness = 1.6
         txtStroke.Color = Color3.fromRGB(22, 10, 15)
         txtStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
 
