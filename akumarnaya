@@ -2753,28 +2753,30 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
     end
 end)
 -- =====================================================================
--- [БЛОК 18] Вкладка Visual — Fake Hashira Title (Текст: утютю)
+-- [БЛОК 18] Вкладка Visual — Custom Title (Свой текст в стиле Hashira)
 -- =====================================================================
 do
+    local customTitleText = "HASHIRA"
+
     local HashiraCard = Instance.new("Frame", pages["Visual"])
-    HashiraCard.Size = UDim2.new(1, -4, 0, 48)
+    HashiraCard.Size = UDim2.new(1, -4, 0, 86)
     HashiraCard.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
     Instance.new("UICorner", HashiraCard).CornerRadius = UDim.new(0, 6)
     Instance.new("UIStroke", HashiraCard).Color = Color3.fromRGB(45, 45, 55)
 
     local HashiraTitle = Instance.new("TextLabel", HashiraCard)
-    HashiraTitle.Size = UDim2.new(1, -130, 1, 0)
+    HashiraTitle.Size = UDim2.new(1, -130, 0, 42)
     HashiraTitle.Position = UDim2.new(0, 14, 0, 0)
     HashiraTitle.BackgroundTransparency = 1
-    HashiraTitle.Text = "Fake Hashira (утютю)"
+    HashiraTitle.Text = "Custom Title"
     HashiraTitle.TextColor3 = Color3.fromRGB(235, 235, 240)
     HashiraTitle.Font = Enum.Font.GothamBold
     HashiraTitle.TextSize = 14
     HashiraTitle.TextXAlignment = Enum.TextXAlignment.Left
 
     local HashiraToggle = Instance.new("TextButton", HashiraCard)
-    HashiraToggle.Size = UDim2.new(0, 105, 0, 30)
-    HashiraToggle.Position = UDim2.new(1, -117, 0.5, -15)
+    HashiraToggle.Size = UDim2.new(0, 105, 0, 28)
+    HashiraToggle.Position = UDim2.new(1, -117, 0, 7)
     HashiraToggle.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
     HashiraToggle.Text = "Выкл"
     HashiraToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -2782,28 +2784,67 @@ do
     HashiraToggle.TextSize = 12
     Instance.new("UICorner", HashiraToggle).CornerRadius = UDim.new(0, 6)
 
+    local TitleInputLabel = Instance.new("TextLabel", HashiraCard)
+    TitleInputLabel.Size = UDim2.new(1, -155, 0, 38)
+    TitleInputLabel.Position = UDim2.new(0, 14, 0, 44)
+    TitleInputLabel.BackgroundTransparency = 1
+    TitleInputLabel.Text = "Текст титула:"
+    TitleInputLabel.TextColor3 = Color3.fromRGB(185, 185, 195)
+    TitleInputLabel.Font = Enum.Font.Gotham
+    TitleInputLabel.TextSize = 12
+    TitleInputLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+    local TitleInputBox = Instance.new("TextBox", HashiraCard)
+    TitleInputBox.Size = UDim2.new(0, 130, 0, 26)
+    TitleInputBox.Position = UDim2.new(1, -142, 0, 50)
+    TitleInputBox.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
+    TitleInputBox.Text = customTitleText
+    TitleInputBox.PlaceholderText = "Введите текст..."
+    TitleInputBox.ClearTextOnFocus = false
+    TitleInputBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+    TitleInputBox.Font = Enum.Font.GothamBold
+    TitleInputBox.TextSize = 12
+    Instance.new("UICorner", TitleInputBox).CornerRadius = UDim.new(0, 5)
+    Instance.new("UIStroke", TitleInputBox).Color = Color3.fromRGB(60, 60, 70)
+
     local fakeHashiraEnabled = false
     local hashiraConn = nil
     local hiddenOriginalGuis = {}
+
+    local function updateTitleLayout(bb)
+        if not bb then return end
+        local container = bb:FindFirstChild("Container")
+        if not container then return end
+        local lbl = container:FindFirstChild("TitleText")
+        local diamond = container:FindFirstChild("Diamond")
+        if not lbl or not diamond then return end
+
+        lbl.Text = customTitleText
+        local charCount = utf8.len(customTitleText) or #customTitleText
+        local approxWidth = math.clamp(charCount * 17, 45, 240)
+        lbl.Size = UDim2.new(0, approxWidth, 0, 42)
+        lbl.Position = UDim2.new(0.5, -approxWidth / 2, 0.5, -21)
+        diamond.Position = UDim2.new(0.5, (-approxWidth / 2) - 6, 0.5, -13)
+    end
 
     local function createHashiraGui(head)
         local bb = Instance.new("BillboardGui")
         bb.Name = "KatenFakeHashira"
         bb.Adornee = head
-        bb.Size = UDim2.new(0, 260, 0, 65)
+        bb.Size = UDim2.new(0, 320, 0, 65)
         bb.StudsOffset = Vector3.new(0, 2.8, 0)
         bb.AlwaysOnTop = false
         bb.MaxDistance = 120
         bb.Parent = head
 
         local container = Instance.new("Frame", bb)
+        container.Name = "Container"
         container.Size = UDim2.new(1, 0, 1, 0)
         container.BackgroundTransparency = 1
 
         local diamond = Instance.new("Frame", container)
         diamond.Name = "Diamond"
         diamond.Size = UDim2.new(0, 26, 0, 26)
-        diamond.Position = UDim2.new(0.5, -62, 0.5, -13)
         diamond.Rotation = 45
         diamond.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
         diamond.BorderSizePixel = 0
@@ -2823,10 +2864,7 @@ do
 
         local lbl = Instance.new("TextLabel", container)
         lbl.Name = "TitleText"
-        lbl.Size = UDim2.new(0, 180, 0, 42)
-        lbl.Position = UDim2.new(0.5, -56, 0.5, -21)
         lbl.BackgroundTransparency = 1
-        lbl.Text = "утютю"
         lbl.Font = Enum.Font.Antique
         lbl.TextScaled = true
         lbl.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -2845,6 +2883,8 @@ do
         txtStroke.Thickness = 2
         txtStroke.Color = Color3.fromRGB(22, 10, 15)
         txtStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+
+        updateTitleLayout(bb)
     end
 
     local function applyHashiraVisual()
@@ -2865,10 +2905,23 @@ do
             end
         end
 
-        if not head:FindFirstChild("KatenFakeHashira") then
+        local existing = head:FindFirstChild("KatenFakeHashira")
+        if not existing then
             createHashiraGui(head)
+        else
+            updateTitleLayout(existing)
         end
     end
+
+    TitleInputBox:GetPropertyChangedSignal("Text"):Connect(function()
+        customTitleText = TitleInputBox.Text ~= "" and TitleInputBox.Text or " "
+        local char = LocalPlayer.Character
+        local head = char and char:FindFirstChild("Head")
+        local bb = head and head:FindFirstChild("KatenFakeHashira")
+        if bb then
+            updateTitleLayout(bb)
+        end
+    end)
 
     local function stopFakeHashira()
         fakeHashiraEnabled = false
